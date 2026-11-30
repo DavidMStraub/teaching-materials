@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 0 560 330" font-family="Helvetica, Arial, sans-serif">
+<defs>
+<marker id="mK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111827"/></marker>
+<marker id="mU" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+<marker id="mI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+<marker id="mG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker>
+</defs>
+<path d="M40,60 L40,145.0" fill="none" stroke="#111827" stroke-width="2.5"/>
+<path d="M40,205.0 L40,290" fill="none" stroke="#111827" stroke-width="2.5"/>
+<circle cx="40" cy="175.0" r="30" fill="#fff" stroke="#111827" stroke-width="2.5"/>
+<path d="M22,175.0 C29,157.0 35,157.0 40,175.0 C45,193.0 51,193.0 58,175.0" fill="none" stroke="#111827" stroke-width="2.5"/>
+<path d="M40,60 L330,60" fill="none" stroke="#111827" stroke-width="2.5"/>
+<path d="M40,290 L330,290" fill="none" stroke="#111827" stroke-width="2.5"/>
+<circle cx="200" cy="60" r="4.5" fill="#111827"/>
+<circle cx="200" cy="290" r="4.5" fill="#111827"/>
+<path d="M200,60 L200.0,82.5" fill="none" stroke="#111827" stroke-width="2.5"/>
+<path d="M200.0,152.5 L200,175" fill="none" stroke="#111827" stroke-width="2.5"/>
+<rect x="188.0" y="82.5" width="24" height="70" fill="#fff" stroke="#111827" stroke-width="2.5"/>
+<path d="M200,175 L200.0,184.5" fill="none" stroke="#111827" stroke-width="2.5"/>
+<path d="M200.0,280.5 L200,290" fill="none" stroke="#111827" stroke-width="2.5"/>
+<path d="M200.0,184.5 a14,12 0 0 1 0,24 a14,12 0 0 1 0,24 a14,12 0 0 1 0,24 a14,12 0 0 1 0,24" fill="none" stroke="#111827" stroke-width="2.5"/>
+<text x="222.0" y="125.0" fill="#111827" font-size="24" text-anchor="start" font-style="italic">R</text>
+<text x="228.0" y="240.0" fill="#111827" font-size="24" text-anchor="start" font-style="italic">L</text>
+<path d="M330,60 L330.0,168.0" fill="none" stroke="#111827" stroke-width="2.5"/>
+<path d="M330.0,182.0 L330,290" fill="none" stroke="#111827" stroke-width="2.5"/>
+<line x1="308.0" y1="168.0" x2="352.0" y2="168.0" stroke="#111827" stroke-width="3.5"/>
+<line x1="308.0" y1="182.0" x2="352.0" y2="182.0" stroke="#111827" stroke-width="3.5"/>
+<text x="358.0" y="184.0" fill="#111827" font-size="24" text-anchor="start" font-style="italic">C</text>
+<line x1="70.0" y1="36.0" x2="120.0" y2="36.0" stroke="#b45309" stroke-width="2.5" marker-end="url(#mI)"/>
+<text x="95.0" y="26.0" fill="#b45309" font-size="24" text-anchor="middle" font-style="italic"><tspan text-decoration="underline">I</tspan><tspan font-size="16" dy="5">Netz</tspan></text>
+<line x1="148.0" y1="82.0" x2="148.0" y2="112.0" stroke="#b45309" stroke-width="2.5" marker-end="url(#mI)"/>
+<text x="142.0" y="106.0" fill="#b45309" font-size="24" text-anchor="end" font-style="italic"><tspan text-decoration="underline">I</tspan><tspan font-size="16" dy="5">V</tspan></text>
+<line x1="310.0" y1="82.0" x2="310.0" y2="112.0" stroke="#b45309" stroke-width="2.5" marker-end="url(#mI)"/>
+<text x="304.0" y="106.0" fill="#b45309" font-size="24" text-anchor="end" font-style="italic"><tspan text-decoration="underline">I</tspan><tspan font-size="16" dy="5">C</tspan></text>
+<line x1="-5.0" y1="135.0" x2="-5.0" y2="215.0" stroke="#2563eb" stroke-width="2.5" marker-end="url(#mU)"/>
+<text x="-12.0" y="183.0" fill="#2563eb" font-size="24" text-anchor="end" font-style="italic"><tspan text-decoration="underline">U</tspan></text>
+<rect x="160" y="70" width="110" height="210" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="215.0" y="315.0" fill="#6b7280" font-size="18" text-anchor="middle">Verbraucher</text>
+</svg>
