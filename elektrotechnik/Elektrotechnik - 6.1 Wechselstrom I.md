@@ -14,207 +14,303 @@ David Straub
 
 ## 6. Wechselstrom
 
-1. Grundlegende Begriffe und Kennwerte
-2. Komplexe Wechselstromrechnung
-3. Wechselstromwiderstände (Impedanz, Admittanz)
-4. Grundschaltungen
-5. Leistung (Wirk-, Blind-, Scheinleistung)
-6. Blindleistungskompensation
-7. Resonanz und Frequenzverhalten
+1. **Sinusgrößen und Effektivwert**
+2. **Zeiger und komplexe Rechnung**
+3. **Impedanz der Grundelemente**
+4. Schaltungen mit Impedanzen
+5. Zeigerdiagramm und Grenzfälle
+6. Leistung
+7. Resonanz
 
-### Wechselstrom: Grundlagen
+### Wechselgrößen
 
-**Periodische Größen:**
+**Wechselgröße** (*alternating quantity*):
 
-- Sich zeitlich wiederholende physikalische Größen
-- Periodendauer $T$ → $u(t) = u(t + T)$
-- Frequenz: $f = \frac{1}{T}$, Kreisfrequenz: $\omega = 2\pi f$
+- periodisch mit der Periodendauer $T$: $u(t + T) = u(t)$
+- Mittelwert null
+- Grundform ist der Sinus. Jede periodische Größe lässt sich aus Sinusschwingungen zusammensetzen (Fourier).
 
-**Wechselgrößen:**
+$$u(t) = \hat{U} \sin(\omega t + \varphi_u)$$
 
-Periodische elektrische Größen mit verschwindendem arithmetischem Mittelwert
+- Amplitude $\hat{U}$
+- Kreisfrequenz $\omega = 2\pi f = \frac{2\pi}{T}$
+- Nullphasenwinkel $\varphi_u$
 
-![bg right:30% fit](https://upload.wikimedia.org/wikipedia/commons/5/54/Wechselspannungsformen.svg)
+![bg right:40% 92%](img/sinus-kenngroessen.svg)
 
-### Wechselgrößen: Eigenschaften
+### Phasenverschiebung
 
-**Fourier-Analyse:** Jede Wechselgröße kann als Überlagerung von Sinusvorgängen dargestellt werden
+Gleiche Frequenz, verschiedene Nullphasenwinkel:
 
-$$a(t) = \sum_{n=1}^{\infty} \hat{A}_n \cdot \sin(n \cdot \omega t + \varphi_n)$$
+$$u(t) = \hat{U} \sin(\omega t + \varphi_u), \qquad i(t) = \hat{I} \sin(\omega t + \varphi_i)$$
 
-→ Es genügt, **sinusförmige** Größen zu verstehen!
+**Phasenverschiebung** (*phase shift*): $\varphi = \varphi_u - \varphi_i$
 
-![bg right:40% 90%](https://upload.wikimedia.org/wikipedia/commons/6/6f/Fourier_d%27un_carr%C3%A9.svg)
+- $\varphi > 0$: Die Spannung eilt dem Strom voraus.
+- $\varphi < 0$: Der Strom eilt voraus.
+- $\varphi = 0$: in Phase
 
-### Arithmetischer Mittelwert
+Wer seinen Nulldurchgang nach oben **früher** hat, eilt voraus.
 
-**Definition:**
-$$\overline{a} = \frac{1}{T} \cdot \int_{t_0}^{t_0 + T} a(t) \, dt$$
-
-**Für sinusförmige Wechselgrößen** $a(t) = \hat{A} \cdot \sin(\omega t + \varphi_a)$ gilt:
-
-$$\overline{a} = 0$$
-
-### Gleichrichtwert
-
-**Definition:**
-$$\overline{|a|} = \frac{1}{T} \cdot \int_{t_0}^{t_0+T} |a(t)| \, dt$$
-
-**Für sinusförmige Wechselgrößen:**
-
-$$\overline{|a|} = \frac{2}{\pi} \cdot \hat{A} \approx 0{,}637 \cdot \hat{A}$$
-
-Anschaulich: der Mittelwert der **gleichgerichteten** Größe – das, was ein Gleichrichter aus der Wechselgröße macht.
-
-![bg right:42% 95%](img/gleichrichtwert.svg)
+![bg right:40% 92%](img/phasenverschiebung.svg)
 
 ### Effektivwert: Definition
 
-**Physikalischer Hintergrund:** derjenige Wert einer Wechselgröße, der in seiner Wirkung bei Energieumformung einem Gleichstrom entspricht:
+Welcher Gleichstrom $I$ heizt einen Widerstand genauso stark wie $i(t)$?
 
-$$W_\text{el} = I^2 \cdot R \cdot T \stackrel{!}{=} \int_{0}^{T} i^2(t) \cdot R \, dt \quad\Rightarrow\quad I_\text{eff} = \sqrt{\frac{1}{T} \int_{0}^{T} i^2(t) \, dt}$$
+$$I^2 R \cdot T \stackrel{!}{=} \int_0^T i^2(t) \, R \, dt \quad\Rightarrow\quad \boxed{I = \sqrt{\frac{1}{T} \int_0^T i^2(t) \, dt}}$$
 
-**Allgemeine Definition** (quadratischer Mittelwert, *RMS*):
+**Effektivwert** (*root mean square, RMS*): Wurzel aus dem Mittelwert des Quadrats
 
-$$A_\text{eff} = \sqrt{\frac{1}{T} \cdot \int_{t_0}^{t_0 + T} a^2(t) \, dt}$$
+Multimeter zeigen den Effektivwert an.
 
-### Effektivwert für Sinusschwingungen
+### Effektivwert des Sinus
 
-$$A_\text{eff} = \sqrt{\frac{1}{T} \cdot \int_{0}^{T} \hat{A}^{2} \cdot \sin^{2}(\omega t) \, dt} = \frac{\hat{A}}{\sqrt{2}} \approx 0{,}707 \cdot \hat{A}$$
+$i^2(t)$ schwankt symmetrisch um $\frac{1}{2} \hat{I}^2$. Der Mittelwert ist also $\frac{1}{2} \hat{I}^2$:
 
-**Beispiele:**
+$$I = \sqrt{\tfrac{1}{2} \hat{I}^2} = \frac{\hat{I}}{\sqrt{2}} \approx 0{,}71 \cdot \hat{I}$$
 
-- Netzspannung: $U_\text{eff} = 230 \, \text{V}$ → $\hat{U} = \sqrt{2} \cdot 230 \, \text{V} = 325 \, \text{V}$
-- Haushaltssicherung: $I_\text{eff} = 16 \, \text{A}$ → $\hat{I} = 22{,}6 \, \text{A}$
+Netzspannung: $U = 230 \, \text{V}$, also $\hat{U} = \sqrt{2} \cdot 230 \, \text{V} \approx 325 \, \text{V}$
 
-**Der Effektivwert wird von Messgeräten angezeigt!**
+**Ab jetzt:** $U$, $I$ ohne Dach sind Effektivwerte.
 
-![bg right:35% 90%](https://upload.wikimedia.org/wikipedia/commons/8/83/Sinusspannung.svg)
+![bg right:40% 90%](img/effektivwert.svg)
 
-### Zusammenfassung: Kennwerte von Wechselgrößen
+### 🗳️ Effektivwert einer Rechteckspannung
 
-| Kennwert | Formel | Für Sinusfunktion |
-|----------|--------|-------------------|
-| **Arithmetischer Mittelwert** | $\overline{a} = \frac{1}{T} \int a(t) \, dt$ | $\overline{a} = 0$ |
-| **Gleichrichtwert** | $\overline{\|a\|} = \frac{1}{T} \int \|a(t)\| \, dt$ | $\approx 0{,}637 \cdot \hat{A}$ |
-| **Effektivwert** | $A_\text{eff} = \sqrt{\frac{1}{T} \int a^2(t) \, dt}$ | $\frac{\hat{A}}{\sqrt{2}} \approx 0{,}707 \cdot \hat{A}$ |
+Eine Rechteckspannung springt je eine halbe Periode lang zwischen $+10 \, \text{V}$ und $-10 \, \text{V}$.
 
-**Notation ab jetzt:** Kleinbuchstaben $u(t), i(t)$ = Zeitverläufe; $\hat{U}, \hat{I}$ = Amplituden; $U, I$ (ohne Index!) = **Effektivwerte**
+Wie groß ist ihr Effektivwert?
+
+A) $0 \, \text{V}$
+
+B) $6{,}4 \, \text{V}$
+
+C) $7{,}1 \, \text{V}$
+
+D) $10 \, \text{V}$
+
+![bg right:40% 92%](img/rechteck-pm10.svg)
 
 ### 📝 Aufgabe 17: Effektivwert
 
-a) Ein Oszilloskop zeigt eine sinusförmige Spannung mit Spitzenwert $\hat{U} = 17 \, \text{V}$. Was zeigt ein Multimeter an?
+Ohne Taschenrechner ($\sqrt{2} \approx 1{,}4$).
 
-b) Eine Rechteckspannung springt periodisch zwischen $+10 \, \text{V}$ und $-10 \, \text{V}$ (je halbe Periode). Berechnen Sie den arithmetischen Mittelwert, den Gleichrichtwert und den Effektivwert **aus den Definitionen**.
+a) Ein Oszilloskop zeigt eine sinusförmige Spannung mit $\hat{U} = 17 \, \text{V}$. Was zeigt ein Multimeter an?
 
-c) Warum gilt die Faustregel $A_\text{eff} = \hat{A}/\sqrt{2}$ hier nicht?
+b) Eine Pulsspannung springt je eine halbe Periode lang zwischen $10 \, \text{V}$ und $0 \, \text{V}$. Berechnen Sie den Mittelwert $\overline{u} = \frac{1}{T} \int_0^T u \, dt$ und den Effektivwert $U$.
 
-### Zeigerdarstellung
+c) Ein Heizwiderstand liegt einmal an dieser Pulsspannung, einmal an $5 \, \text{V}$ Gleichspannung. Wo heizt er stärker, und um welchen Faktor?
 
-**Sinusförmige Wechselgrößen** können als rotierende Zeiger in der komplexen Ebene dargestellt werden.
+![bg right:36% 92%](img/puls-0-10.svg)
 
-**Zeigereigenschaften:**
+### Zeiger
 
-- Winkelgeschwindigkeit: $\omega = 2\pi f$
-- Länge: Amplitude (oder Effektivwert, s.u.)
-- Winkel zum Zeitpunkt $t=0$: $\varphi_u$
+Ein Sinus lässt sich als rotierender Pfeil darstellen, als **Zeiger** (*phasor*):
 
-![bg right:50% 100%](https://physikbuch.schule/media/ac-inductor-phasor-diagram.svg)
+- Länge: Amplitude $\hat{U}$
+- Winkel bei $t = 0$: Nullphasenwinkel $\varphi_u$
+- dreht mit $\omega$ gegen den Uhrzeigersinn
+- Die Höhe der Spitze ist $u(t) = \hat{U} \sin(\omega t + \varphi_u)$.
 
-### Komplexe Zahlen: Grundlagen
+Alle Größen einer Schaltung drehen mit **demselben** $\omega$. Es genügt, die Zeiger bei $t = 0$ zu zeichnen. Der Winkel zwischen zwei Zeigern ist ihre Phasenverschiebung.
 
-**Imaginäre Einheit** (in der Elektrotechnik als $j$ notiert – $i$ ist der Strom!):
-$$j = \sqrt{-1}, \quad j^2 = -1$$
+![bg right:48% 95%](img/zeiger-rotation.svg)
 
-**Komplexe Zahl:**
-$$\underline{z} = a + jb$$
+### 🗳️ Zwei Spannungen in Reihe
 
-mit Realteil $a = \text{Re}\, \underline{z}$ und Imaginärteil $b = \text{Im}\,\underline{z}$
+Zwei Wechselspannungen gleicher Frequenz liegen in Reihe: $\hat{U}_1 = 3 \, \text{V}$ und $\hat{U}_2 = 4 \, \text{V}$, $u_2$ eilt $u_1$ um $90°$ voraus.
 
-![bg right:38% 92%](img/komplexe-zahl-kartesisch.svg)
+Welche Amplitude hat die Summe $u = u_1 + u_2$?
 
-### Euler’sche Formel
+A) $1 \, \text{V}$
 
-$$e^{j\varphi} = \cos(\varphi) + j\sin(\varphi)$$
+B) $5 \, \text{V}$
 
-**Wichtige Spezialfälle** (auswendig!):
+C) $7 \, \text{V}$
 
-- $e^{j0} = 1$
-- $e^{j\pi/2} = j$
-- $e^{j\pi} = -1$
-- $e^{j3\pi/2} = e^{-j\pi/2} = -j$
+D) keine feste Amplitude, die Summe ist kein Sinus mehr
 
-![bg right:40% 95%](img/euler.svg)
+![bg right:40% 92%](img/pi-zwei-spannungen.svg)
 
-### Komplexe Darstellung
+### Sinusgrößen addieren heißt Zeiger addieren
 
-Anstatt mit trigonometrischen Funktionen zu rechnen, verwenden wir die Exponentialfunktion:
+- Die Summe zweier Sinusgrößen gleicher Frequenz ist wieder ein Sinus derselben Frequenz.
+- Ihr Zeiger ist die Vektorsumme der einzelnen Zeiger.
+- Hier: $\hat{U} = \sqrt{3^2 + 4^2} \, \text{V} = 5 \, \text{V}$. Die Maxima von $u_1$ und $u_2$ liegen zu verschiedenen Zeiten.
 
-$$\underline{u}(t) = \hat{U} \cdot e^{j(\omega t + \varphi_u)} = \underbrace{\underbrace{\hat{U} \, e^{j\varphi_u}}_{\text{Festzeiger } \underline{U}} \; e^{j\omega t}}_{\text{Drehzeiger}}$$
+Pfeile in einer Ebene addieren und drehen: Dafür gibt es die **komplexen Zahlen**.
 
-**Reale Zeitfunktion:** $u(t) = \text{Re}\,\underline{u}(t) = \hat{U} \cdot \cos(\omega t + \varphi_u)$
+![bg right:38% 92%](img/zeiger-addition.svg)
 
-Bei **einer** festen Frequenz rotieren alle Zeiger gleich schnell → der Faktor $e^{j\omega t}$ kürzt sich aus allen Gleichungen → wir rechnen nur mit **Festzeigern**!
+### 🗳️ Komplexe Zahlen: Aufwärmen
 
-**Bezugsfunktion ist ab hier der Kosinus** (er ist der Realteil von $e^{j\omega t}$). Sinusgrößen rechnet man um mit $\sin(x) = \cos(x - 90°)$.
+In der Elektrotechnik heißt die imaginäre Einheit $j$, weil $i$ schon der Strom ist: $j^2 = -1$.
 
-### ⚠️ Konvention: Amplituden- oder Effektivwertzeiger?
+Was ist $\dfrac{1}{j}$?
 
-Zwei verbreitete Konventionen für die Zeigerlänge:
+A) $j$
 
-- **Amplitudenzeiger:** $\underline{U} = \hat{U} \, e^{j\varphi_u}$
-- **Effektivwertzeiger:** $\underline{U} = U \, e^{j\varphi_u}$ mit $U = \hat{U}/\sqrt{2}$
+B) $-j$
 
-**In der Prüfung** (und in der Energietechnik allgemein) sind **Effektivwertzeiger** üblich: „$\underline{U} = U \cdot e^{j\varphi_u} = 8\,\text{V} \cdot e^{j\pi/2}$ (komplexer Effektivwert)“.
+C) $1$
 
-Für Impedanzen ist es egal (Quotient!) – für die **Leistung** nicht: $\underline{S} = \underline{U} \, \underline{I}^*$ gilt mit Effektivwertzeigern (mit Amplitudenzeigern: Faktor $\frac{1}{2}$).
+D) $-1$
 
-### Darstellungsformen
+### Komplexe Zahlen: Darstellung
 
-**Komponentenform (kartesisch):** $\underline{z} = a + jb$
+**Komponentenform:** $\underline{z} = a + jb$ mit Realteil $a$ und Imaginärteil $b$
 
-**Polarform (Exponentialform):** $\underline{z} = z \cdot e^{j\varphi}$
+**Polarform:** $\underline{z} = z \, e^{j\varphi}$ mit Betrag $z$ und Winkel $\varphi$
+
+**Euler:** $e^{j\varphi} = \cos\varphi + j \sin\varphi$
 
 **Umrechnung:**
 
-- Betrag: $z = \sqrt{a^2 + b^2}$
-- Phase: $\varphi = \arctan\left(\frac{b}{a}\right)$ (Quadrant prüfen!)
-- Realteil: $a = z \cos\varphi$; Imaginärteil: $b = z \sin\varphi$
+- $a = z \cos\varphi$, $b = z \sin\varphi$
+- $z = \sqrt{a^2 + b^2}$, $\varphi = \arctan\frac{b}{a}$ (Quadrant prüfen!)
+
+Unterstrichen: komplexe Größe. Ohne Unterstrich: ihr Betrag.
 
 ![bg right:36% 92%](img/komplexe-ebene-umrechnung.svg)
 
-### Konjugiert komplexe Zahl
+### Komplexe Zahlen: Rechnen
 
-$$\underline{z} = a + jb \quad \Rightarrow \quad \underline{z}^* = a - jb$$
+- **Addieren:** in Komponentenform, Real- und Imaginärteile getrennt
+- **Multiplizieren:** in Polarform, Beträge multiplizieren, Winkel addieren
+- **Dividieren:** in Polarform, Beträge dividieren, Winkel subtrahieren; in Komponentenform mit dem konjugierten Nenner erweitern
+- **Konjugiert:** $\underline{z}^* = a - jb = z \, e^{-j\varphi}$, und $\underline{z} \, \underline{z}^* = z^2$
 
-$$\underline{z} = z \cdot e^{j\varphi} \quad \Rightarrow \quad \underline{z}^* = z \cdot e^{-j\varphi}$$
+**Merken:** $j = e^{j90°}$. Mal $j$ dreht um $+90°$, durch $j$ dreht um $-90°$.
 
-**Eigenschaften:**
+![bg right:36% 92%](img/euler.svg)
 
-- $\underline{z} \cdot \underline{z}^* = |\underline{z}|^2 = z^2$ (reell!)
-- $\text{Re}\,\underline{z} = \dfrac{\underline{z} + \underline{z}^*}{2}$
+## 6. Wechselstrom
 
-### Rechenregeln
+1. Sinusgrößen und Effektivwert
+2. **Zeiger und komplexe Rechnung**
+3. **Impedanz der Grundelemente**
+4. Schaltungen mit Impedanzen
+5. Zeigerdiagramm und Grenzfälle
+6. Leistung
+7. Resonanz
 
-**Addition/Subtraktion** → Komponentenform:
-$$\underline{z}_1 \pm \underline{z}_2 = (a_1 \pm a_2) + j(b_1 \pm b_2)$$
+### Komplexer Effektivwert
 
-**Multiplikation** → Polarform: Beträge multiplizieren, Phasen **addieren**:
-$$\underline{z}_1 \cdot \underline{z}_2 = z_1 z_2 \cdot e^{j(\varphi_1 + \varphi_2)}$$
+Ab jetzt **Effektivwertzeiger**: Länge = Effektivwert, Winkel = Nullphasenwinkel
 
-**Division** → Polarform: Beträge dividieren, Phasen **subtrahieren**:
-$$\frac{\underline{z}_1}{\underline{z}_2} = \frac{z_1}{z_2} \cdot e^{j(\varphi_1 - \varphi_2)}$$
+$$u(t) = \sqrt{2} \, U \sin(\omega t + \varphi_u) \quad\longleftrightarrow\quad \underline{U} = U \, e^{j\varphi_u}$$
 
-(in Komponentenform: mit konjugiertem Nenner erweitern)
+Den gemeinsamen Drehfaktor $e^{j\omega t}$ lässt man weg.
 
-**Faustregel: addieren kartesisch, multiplizieren polar!**
+**Beispiel:** $\underline{U} = 8 \, \text{V} \cdot e^{j90°}$
 
-### 📝 Aufgabe 18: Komplexe Zahlen
+- Effektivwert $U = 8 \, \text{V}$, Amplitude $\hat{U} = \sqrt{2} \cdot 8 \, \text{V} \approx 11{,}3 \, \text{V}$
+- Nullphasenwinkel $\varphi_u = 90°$
 
-Gegeben: $u(t) = 325\,\text{V} \cdot \cos(\omega t)$ und $i(t) = 10\,\text{A} \cdot \sin(\omega t)$
+![bg right:34% 92%](img/komplexer-effektivwert.svg)
 
-a) Zeichnen Sie beide Größen als **Zeiger** im Zeigerdiagramm.
-b) Stellen Sie $\underline{U}$ und $\underline{I}$ in **kartesischer Form** dar.
-c) Wandeln Sie beide in **Polarform** um.
-d) Berechnen Sie $\underline{U} \cdot \underline{I}^*$ in beiden Darstellungen.
-e) Vergleichen Sie die Ergebnisse: Was fällt auf?
+### 📝 Aufgabe 18: Zeiger und komplexe Zahlen
+
+Ohne Taschenrechner. Hinweis: $\cos x = \sin(x + 90°)$
+
+a) Geben Sie die komplexen Effektivwerte an:
+$u(t) = \sqrt{2} \cdot 230 \, \text{V} \cdot \sin(\omega t)$, $\quad i(t) = -\sqrt{2} \cdot 5 \, \text{A} \cdot \cos(\omega t)$
+
+b) Zeichnen Sie beide Zeiger. Welche Größe eilt vor, um wie viel?
+
+c) Berechnen Sie $\underline{U} / \underline{I}$ in Polar- und Komponentenform.
+
+d) Gegeben $\underline{z}_1 = 3 + 4j$ und $\underline{z}_2 = 4 - 3j$. Berechnen Sie $\underline{z}_1 + \underline{z}_2$, $\underline{z}_1 \cdot \underline{z}_2$ und $\underline{z}_1 / \underline{z}_2$.
+
+### Ableiten im Zeigerbild
+
+Der Zeitverlauf ist die Höhe des rotierenden Zeigers $\sqrt{2} \, \underline{U} \, e^{j\omega t}$. Ableiten nach der Zeit:
+
+$$\frac{d}{dt} \left( \underline{U} \, e^{j\omega t} \right) = j\omega \cdot \underline{U} \, e^{j\omega t}$$
+
+**Ableiten heißt: Zeiger mal $j\omega$**
+
+- $\omega$-mal so lang
+- um $90°$ voraus
+
+Aus Differentialgleichungen werden algebraische Gleichungen.
+
+![bg right:38% 92%](img/ableitung-jomega.svg)
+
+### 🗳️ Spule bei doppelter Frequenz
+
+Eine ideale Spule liegt an einer sinusförmigen Spannung mit $U = 10 \, \text{V}$. Die Frequenz wird verdoppelt, $U$ bleibt gleich.
+
+Was passiert mit dem Strom $I$?
+
+A) Er verdoppelt sich.
+
+B) Er bleibt gleich.
+
+C) Er halbiert sich.
+
+D) Er sinkt auf ein Viertel.
+
+![bg right:30% 85%](img/pi-spule-frequenz.svg)
+
+### Spule: Impedanz $j\omega L$
+
+Aus 5.2: $u = L \, \dfrac{di}{dt}$. Im Zeigerbild:
+
+$$\underline{U} = j\omega L \cdot \underline{I}$$
+
+- Betrag: $U = \omega L \cdot I$. Der Widerstand wächst mit der Frequenz.
+- Winkel: $+90°$. **An der Spule eilt die Spannung dem Strom um $90°$ voraus.**
+
+Anschaulich: $u$ ist am größten, wo sich $i$ am schnellsten ändert, im Nulldurchgang von $i$.
+
+![bg right:45% 95%](img/zeiger-spule.svg)
+
+### Kondensator: Impedanz $\frac{1}{j\omega C}$
+
+Aus $Q = C \, u$ und $i = \frac{dQ}{dt}$ folgt $i = C \, \dfrac{du}{dt}$. Im Zeigerbild:
+
+$$\underline{I} = j\omega C \cdot \underline{U} \quad\Rightarrow\quad \underline{U} = \frac{1}{j\omega C} \cdot \underline{I} = -j \, \frac{1}{\omega C} \cdot \underline{I}$$
+
+- Betrag: $U = \frac{1}{\omega C} \cdot I$. Der Widerstand sinkt mit der Frequenz.
+- Winkel: $-90°$. **Am Kondensator eilt der Strom der Spannung um $90°$ voraus.**
+
+![bg right:45% 95%](img/zeiger-kondensator.svg)
+
+### Impedanz und Admittanz
+
+**Impedanz** (*impedance*), der komplexe Widerstand:
+
+$$\underline{Z} = \frac{\underline{U}}{\underline{I}} = \frac{U}{I} \, e^{j(\varphi_u - \varphi_i)}$$
+
+Betrag $Z = \frac{U}{I}$ (Effektivwerte), Winkel = Phasenverschiebung $\varphi$
+
+**Admittanz** (*admittance*), der komplexe Leitwert: $\underline{Y} = \dfrac{1}{\underline{Z}}$
+
+| | Widerstand | Spule | Kondensator |
+|---|---|---|---|
+| $\underline{Z}$ | $R$ | $j\omega L$ | $\frac{1}{j\omega C} = -j \frac{1}{\omega C}$ |
+| $\varphi$ | $0$ | $+90°$ | $-90°$ |
+| $\underline{Y}$ | $\frac{1}{R}$ | $\frac{1}{j\omega L}$ | $j\omega C$ |
+
+### 📝 Aufgabe 19: Impedanzen
+
+Ohne Taschenrechner. $\omega = 1000 \, \text{s}^{-1}$, $L = 20 \, \text{mH}$, $C = 12{,}5 \, \mu\text{F}$
+
+a) Berechnen Sie $\underline{Z}_L$ und $\underline{Z}_C$.
+
+b) Die Spule liegt allein an $\underline{U} = 10 \, \text{V} \cdot e^{j0}$. Berechnen Sie $\underline{I}_L$ und zeichnen Sie $\underline{U}$ und $\underline{I}_L$.
+
+c) Dasselbe für den Kondensator allein.
+
+d) Bei welcher Kreisfrequenz sind die Beträge von $\underline{Z}_L$ und $\underline{Z}_C$ gleich?
+
+### Zusammenfassung
+
+- **Effektivwert:** $I = \sqrt{\frac{1}{T} \int_0^T i^2 \, dt}$, beim Sinus $\frac{\hat{I}}{\sqrt{2}}$
+- **Zeiger:** Sinusgrößen gleicher Frequenz addieren sich wie Pfeile.
+- **Komplexer Effektivwert:** $\underline{U} = U \, e^{j\varphi_u}$
+- **Ableiten** heißt: Zeiger mal $j\omega$.
+- **Impedanz:** $\underline{Z} = \frac{\underline{U}}{\underline{I}}$; $\underline{Z}_R = R$, $\underline{Z}_L = j\omega L$, $\underline{Z}_C = \frac{1}{j\omega C}$
+- Spule: Spannung eilt vor. Kondensator: Strom eilt vor.

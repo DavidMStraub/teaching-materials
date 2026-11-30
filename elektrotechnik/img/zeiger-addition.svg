@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 30 430 380" font-family="Helvetica, Arial, sans-serif">
+<defs>
+<marker id="mK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111827"/></marker>
+<marker id="mU" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+<marker id="mI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+<marker id="mG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker>
+</defs>
+<line x1="50.0" y1="360.0" x2="380.0" y2="360.0" stroke="#111827" stroke-width="2" marker-end="url(#mK)"/>
+<line x1="80.0" y1="390.0" x2="80.0" y2="40.0" stroke="#111827" stroke-width="2" marker-end="url(#mK)"/>
+<text x="366.0" y="386.0" fill="#111827" font-size="18" text-anchor="start">Re</text>
+<text x="90.0" y="60.0" fill="#111827" font-size="18" text-anchor="start">Im</text>
+<line x1="260.0" y1="360.0" x2="260.0" y2="120.0" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="80.0" y1="120.0" x2="260.0" y2="120.0" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="80.0" y1="360.0" x2="260.0" y2="360.0" stroke="#2563eb" stroke-width="4" marker-end="url(#mU)"/>
+<line x1="80.0" y1="360.0" x2="80.0" y2="120.0" stroke="#b45309" stroke-width="4" marker-end="url(#mI)"/>
+<line x1="80.0" y1="360.0" x2="260.0" y2="120.0" stroke="#111827" stroke-width="4.5" marker-end="url(#mK)"/>
+<text x="170.0" y="390.0" fill="#2563eb" font-size="20" text-anchor="middle">Û₁ = 3 V</text>
+<text x="68.0" y="240.0" fill="#b45309" font-size="20" text-anchor="end">Û₂ = 4 V</text>
+<text x="204.0" y="244.0" fill="#111827" font-size="22" text-anchor="start" font-weight="bold">Û = 5 V</text>
+</svg>

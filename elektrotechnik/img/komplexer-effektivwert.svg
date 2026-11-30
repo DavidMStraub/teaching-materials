@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 400 360" font-family="Helvetica, Arial, sans-serif">
+<defs>
+<marker id="mK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111827"/></marker>
+<marker id="mU" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+<marker id="mI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+<marker id="mG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker>
+</defs>
+<line x1="40.0" y1="330.0" x2="380.0" y2="330.0" stroke="#111827" stroke-width="2" marker-end="url(#mK)"/>
+<line x1="90.0" y1="360.0" x2="90.0" y2="30.0" stroke="#111827" stroke-width="2" marker-end="url(#mK)"/>
+<text x="366.0" y="356.0" fill="#111827" font-size="18" text-anchor="start">Re</text>
+<text x="100.0" y="48.0" fill="#111827" font-size="18" text-anchor="start">Im</text>
+<line x1="90.0" y1="330.0" x2="231.4" y2="161.5" stroke="#2563eb" stroke-width="4" marker-end="url(#mU)"/>
+<text x="239.4" y="155.5" fill="#2563eb" font-size="28" text-anchor="start" font-style="italic" text-decoration="underline">U</text>
+<text x="174.7" y="267.7" fill="#2563eb" font-size="20" text-anchor="start">Länge U</text>
+<path d="M150,330 A60,60 0 0 0 128.6,284.0" fill="none" stroke="#111827" stroke-width="2"/>
+<text x="158.0" y="310.0" fill="#111827" font-size="24" text-anchor="start" font-style="italic">φ</text>
+<text x="172.0" y="316.0" fill="#111827" font-size="16" text-anchor="start" font-style="italic">u</text>
+</svg>
