@@ -19,6 +19,39 @@ David Straub
 3. **Energie des magnetischen Feldes**
 4. **Kräfte an Grenzflächen**
 
+### Rückblick: Magnetischer Kreis
+
+- Durchflutung treibt Fluss: $\Theta = N \cdot I = R_m \cdot \Phi$
+- $R_m = \frac{\ell}{\mu_0 \mu_r A}$, Abschnitte in Reihe addieren sich
+- Der Luftspalt dominiert, für $\mu_r \to \infty$: $R_m \approx \frac{\delta}{\mu_0 A}$
+- Kraft pro Polfläche: $F = \frac{B^2 A}{2 \mu_0}$
+
+![w:620](img/magnetkreis-esb.svg)
+
+### Rückblick: Induktion
+
+- Induktionsgesetz: $U_\text{ind} = -N \cdot \frac{d\Phi}{dt}$
+- Spannung nur, solange sich der Fluss ändert: $u(t)$ ist die negative Steigung von $\Phi(t)$
+- Lenz: Der induzierte Strom wirkt seiner Ursache entgegen.
+
+![bg right:42% 90%](img/phi-u-verlauf.svg)
+
+### 🗳️ Spule und Messspule
+
+Auf einem Kern mit $R_m = 10^6 \, \frac{\text{A}}{\text{Wb}}$ sitzt eine Spule mit $N_1 = 500$ Windungen. Ihr Strom steigt in $10 \, \text{ms}$ gleichmäßig von $0$ auf $2 \, \text{A}$. Eine Messspule mit $N_2 = 10$ Windungen umfasst denselben Kern.
+
+Welche Spannung misst man an der Messspule (Betrag)?
+
+A) $2 \, \text{mV}$
+
+B) $0{,}1 \, \text{V}$
+
+C) $1 \, \text{V}$
+
+D) $50 \, \text{V}$
+
+![bg right:38% 92%](img/spule-messspule.svg)
+
 ### Selbstinduktion
 
 - Strom durch eine Spule erzeugt einen eigenen Fluss: $\Phi \sim I$
@@ -58,9 +91,21 @@ Einheit: $[L] = \frac{\text{V} \cdot \text{s}}{\text{A}} = \text{H}$ (Henry), da
 
 ![bg right:35% 90%](img/magnetkreis.svg)
 
+### Vorzeichen: Quelle oder Verbraucher?
+
+- Die Spule erzeugt $U_\text{ind} = -L \frac{dI}{dt}$ wie eine **Quelle**: Erzeugerzählpfeilsystem
+- In Schaltungen zählt man die Spule wie einen **Verbraucher**: $U$ und $I$ gleichsinnig (3.2)
+- Der Spannungspfeil dreht sich um, also auch das Vorzeichen:
+
+$$U = -U_\text{ind} = L \cdot \frac{dI}{dt}$$
+
+**Probe mit Lenz:** Steigt der Strom, wirkt $U_\text{ind}$ dagegen. An den Klemmen ist $U > 0$: Die Spule nimmt Energie auf.
+
+![bg right:38% 90%](img/spule-klemmen.svg)
+
 ### Klemmenspannung der Spule
 
-In Schaltungen zählt man die Spannung an den Klemmen, im Verbraucherzählpfeilsystem (Vorzeichen umgekehrt zu $U_\text{ind}$):
+In Schaltungen rechnet man mit der Spannung an den Klemmen, im Verbraucherzählpfeilsystem:
 
 $$\boxed{U = L \cdot \frac{dI}{dt}}$$
 

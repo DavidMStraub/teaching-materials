@@ -295,7 +295,8 @@ Ein Elektromagnet zieht ferromagnetisches Material an. Die Kraft pro Polfläche:
 $$\boxed{F = \frac{B^2 \cdot A}{2 \mu_0}}$$
 
 - $B$: Flussdichte im Luftspalt, $A$: Polfläche
-- Herleitung über die Energie des Magnetfelds → Kapitel 5
+- Doppeltes $B$: Das Feld ist doppelt so stark, und das Eisen ist doppelt so stark magnetisiert. Also vierfache Kraft, $F \sim B^2$.
+- Den Faktor $\frac{1}{2\mu_0}$ liefert die Energie des Magnetfelds (5.2).
 - ⚠️ Ein U-Kern hat **zwei** Polflächen, also zwei Luftspalte. An jedem wirkt diese Kraft.
 
 **Typische Aufgabe:** Hubmagnet dimensionieren, von der geforderten Kraft rückwärts zu $B$, $\Phi$ und $I$.
