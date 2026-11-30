@@ -183,7 +183,7 @@ $$\boxed{W_m = \int_0^I L \, I' \, dI' = \frac{1}{2} L I^2}$$
 
 Analog beim Kondensator: $W_e = \frac{1}{2} C U^2$
 
-![bg right:30% 90%](https://upload.wikimedia.org/wikipedia/commons/0/0e/RLCircuitWithSwitch.svg)
+![bg right:36% 90%](img/rl-kreis.svg)
 
 ### 🗳️ Schalter öffnen
 
@@ -199,7 +199,7 @@ C) Die Energie bleibt in der Spule gespeichert.
 
 D) Die Spulenspannung bleibt gleich $U_0$.
 
-![bg right:30% 90%](https://upload.wikimedia.org/wikipedia/commons/0/0e/RLCircuitWithSwitch.svg)
+![bg right:36% 90%](img/rl-kreis.svg)
 
 ### Abschalten einer Spule
 
