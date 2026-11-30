@@ -45,8 +45,6 @@ Mit komplexen Größen gelten unverändert:
 - Parallelschaltung: Admittanzen addieren, $\underline{Y} = \underline{Y}_1 + \underline{Y}_2$, also $\underline{Z} = \frac{\underline{Z}_1 \underline{Z}_2}{\underline{Z}_1 + \underline{Z}_2}$
 - Spannungsteiler: $\frac{\underline{U}_2}{\underline{U}} = \frac{\underline{Z}_2}{\underline{Z}_1 + \underline{Z}_2}$
 
-Für die **Effektivwerte** allein gelten diese Regeln **nicht**.
-
 ### 🗳️ Spannungen messen
 
 Ein Widerstand und eine Spule liegen in Reihe an einer Wechselspannung. Ein Multimeter zeigt am Widerstand $6 \, \text{V}$ und an der Spule $8 \, \text{V}$.
@@ -76,6 +74,8 @@ Betrag $Z = \sqrt{R^2 + (\omega L)^2}$, Winkel $\varphi = \arctan\frac{\omega L}
 - $\underline{U}_R$ in Phase mit $\underline{I}$, $\underline{U}_L$ um $90°$ voraus
 - Die Beträge addieren sich wie Katheten: $U = \sqrt{U_R^2 + U_L^2}$
 
+Kirchhoff gilt für die komplexen Größen, **nicht** für die Effektivwerte allein.
+
 ![bg right:48% 95%](img/rl-reihe.svg)
 
 ### Zeigerdiagramm zeichnen
@@ -88,6 +88,8 @@ Betrag $Z = \sqrt{R^2 + (\omega L)^2}$, Winkel $\varphi = \arctan\frac{\omega L}
 4. Summenzeiger vom Ursprung zur letzten Spitze
 
 **Maßstab** für Spannungen und Ströme getrennt wählen und an die Achsen schreiben.
+
+Sind die komplexen Werte schon berechnet, trägt man sie direkt in die Re-Im-Ebene ein. Den Bezugszeiger wählt man nur beim Konstruieren ohne Rechnung.
 
 ![bg right:40% 92%](img/zeiger-methode.svg)
 
@@ -176,7 +178,7 @@ Faustregel: Addieren in Komponentenform, Multiplizieren und Dividieren in Polarf
 
 $$\frac{\underline{U}_a}{\underline{U}_e} = \frac{\frac{1}{j\omega C}}{R + \frac{1}{j\omega C}} = \frac{1}{1 + j\omega R C}$$
 
-Das Verhältnis hängt von der Frequenz ab.
+Gilt unbelastet, also ohne Last am Ausgang. Das Verhältnis hängt von der Frequenz ab.
 
 **Beispiel:** $\omega R C = 1$
 
@@ -198,6 +200,8 @@ Der Ausgang ist um den Faktor $\sqrt{2}$ kleiner und läuft $45°$ hinterher.
 RC-Glied: $\omega \to 0$: $\underline{U}_a = \underline{U}_e$, $\quad \omega \to \infty$: $\underline{U}_a = 0$
 
 Tiefe Frequenzen kommen durch, hohe nicht: **Tiefpass** (*low-pass filter*)
+
+R und C vertauscht: hohe Frequenzen kommen durch, **Hochpass** (*high-pass filter*)
 
 ![bg right:38% 98%](img/tiefpass-grenzfaelle.svg)
 

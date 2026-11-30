@@ -33,8 +33,8 @@ David Straub
 $$u(t) = \hat{U} \sin(\omega t + \varphi_u)$$
 
 - Amplitude $\hat{U}$
-- Kreisfrequenz $\omega = 2\pi f = \frac{2\pi}{T}$
-- Nullphasenwinkel $\varphi_u$
+- Kreisfrequenz $\omega = 2\pi f = \frac{2\pi}{T}$, eine Periode entspricht $\omega T = 2\pi$
+- Nullphasenwinkel $\varphi_u$: um so viel ist der Sinus nach links verschoben
 
 ![bg right:40% 92%](img/sinus-kenngroessen.svg)
 
@@ -135,8 +135,8 @@ D) keine feste Amplitude, die Summe ist kein Sinus mehr
 
 ### Sinusgrößen addieren heißt Zeiger addieren
 
-- Die Summe zweier Sinusgrößen gleicher Frequenz ist wieder ein Sinus derselben Frequenz.
 - Ihr Zeiger ist die Vektorsumme der einzelnen Zeiger.
+- Beide Zeiger drehen gemeinsam, also dreht auch die Summe starr mit. Die Summe ist wieder ein Sinus derselben Frequenz.
 - Hier: $\hat{U} = \sqrt{3^2 + 4^2} \, \text{V} = 5 \, \text{V}$. Die Maxima von $u_1$ und $u_2$ liegen zu verschiedenen Zeiten.
 
 Pfeile in einer Ebene addieren und drehen: Dafür gibt es die **komplexen Zahlen**.
@@ -168,7 +168,8 @@ D) $-1$
 **Umrechnung:**
 
 - $a = z \cos\varphi$, $b = z \sin\varphi$
-- $z = \sqrt{a^2 + b^2}$, $\varphi = \arctan\frac{b}{a}$ (Quadrant prüfen!)
+- $z = \sqrt{a^2 + b^2}$, $\varphi = \arctan\frac{b}{a}$, bei $a < 0$ zusätzlich $+180°$
+  Beispiel: $-1 + j$ liegt links oben, $\varphi = -45° + 180° = 135°$
 
 Unterstrichen: komplexe Größe. Ohne Unterstrich: ihr Betrag.
 
@@ -197,13 +198,15 @@ Unterstrichen: komplexe Größe. Ohne Unterstrich: ihr Betrag.
 
 ### Komplexer Effektivwert
 
-Ab jetzt **Effektivwertzeiger**: Länge = Effektivwert, Winkel = Nullphasenwinkel
+Der rotierende Zeiger ist eine komplexe Zahl, $u(t)$ ist ihr Imaginärteil (die Höhe):
+
+$$\hat{U} \, e^{j(\omega t + \varphi_u)} = \hat{U} \, e^{j\varphi_u} \cdot \underbrace{e^{j\omega t}}_{\text{Drehung}}$$
+
+Die Drehung ist für alle Größen gleich und wird weggelassen. Ab jetzt **Effektivwertzeiger**, Länge = Effektivwert:
 
 $$u(t) = \sqrt{2} \, U \sin(\omega t + \varphi_u) \quad\longleftrightarrow\quad \underline{U} = U \, e^{j\varphi_u}$$
 
-Den gemeinsamen Drehfaktor $e^{j\omega t}$ lässt man weg.
-
-**Beispiel:** $\underline{U} = 8 \, \text{V} \cdot e^{j90°}$
+**Beispiel:** $\underline{U} = 8 \, \text{V} \cdot e^{j90°} = 8 \, \text{V} \cdot e^{j\pi/2}$
 
 - Effektivwert $U = 8 \, \text{V}$, Amplitude $\hat{U} = \sqrt{2} \cdot 8 \, \text{V} \approx 11{,}3 \, \text{V}$
 - Nullphasenwinkel $\varphi_u = 90°$
@@ -234,9 +237,24 @@ $$\frac{d}{dt} \left( \underline{U} \, e^{j\omega t} \right) = j\omega \cdot \un
 - $\omega$-mal so lang
 - um $90°$ voraus
 
+Probe: $\frac{d}{dt} \sin \omega t = \omega \cos \omega t = \omega \sin(\omega t + 90°)$
+
 Aus Differentialgleichungen werden algebraische Gleichungen.
 
 ![bg right:38% 92%](img/ableitung-jomega.svg)
+
+### Impedanz
+
+Wie beim Gleichstrom: Spannung durch Strom, jetzt mit komplexen Effektivwerten.
+
+**Impedanz** (*impedance*), der komplexe Widerstand:
+
+$$\underline{Z} = \frac{\underline{U}}{\underline{I}} = \frac{U}{I} \, e^{j(\varphi_u - \varphi_i)}$$
+
+- Betrag $Z = \frac{U}{I}$ (Effektivwerte)
+- Winkel = Phasenverschiebung $\varphi$
+
+**Admittanz** (*admittance*), der komplexe Leitwert: $\underline{Y} = \dfrac{1}{\underline{Z}}$
 
 ### 🗳️ Spule bei doppelter Frequenz
 
@@ -260,7 +278,7 @@ Aus 5.2: $u = L \, \dfrac{di}{dt}$. Im Zeigerbild:
 
 $$\underline{U} = j\omega L \cdot \underline{I}$$
 
-- Betrag: $U = \omega L \cdot I$. Der Widerstand wächst mit der Frequenz.
+- Betrag: $U = \omega L \cdot I$. Die Impedanz wächst mit der Frequenz.
 - Winkel: $+90°$. **An der Spule eilt die Spannung dem Strom um $90°$ voraus.**
 
 Anschaulich: $u$ ist am größten, wo sich $i$ am schnellsten ändert, im Nulldurchgang von $i$.
@@ -273,26 +291,23 @@ Aus $Q = C \, u$ und $i = \frac{dQ}{dt}$ folgt $i = C \, \dfrac{du}{dt}$. Im Zei
 
 $$\underline{I} = j\omega C \cdot \underline{U} \quad\Rightarrow\quad \underline{U} = \frac{1}{j\omega C} \cdot \underline{I} = -j \, \frac{1}{\omega C} \cdot \underline{I}$$
 
-- Betrag: $U = \frac{1}{\omega C} \cdot I$. Der Widerstand sinkt mit der Frequenz.
+- Betrag: $U = \frac{1}{\omega C} \cdot I$. Die Impedanz sinkt mit der Frequenz.
 - Winkel: $-90°$. **Am Kondensator eilt der Strom der Spannung um $90°$ voraus.**
 
 ![bg right:45% 95%](img/zeiger-kondensator.svg)
 
-### Impedanz und Admittanz
-
-**Impedanz** (*impedance*), der komplexe Widerstand:
-
-$$\underline{Z} = \frac{\underline{U}}{\underline{I}} = \frac{U}{I} \, e^{j(\varphi_u - \varphi_i)}$$
-
-Betrag $Z = \frac{U}{I}$ (Effektivwerte), Winkel = Phasenverschiebung $\varphi$
-
-**Admittanz** (*admittance*), der komplexe Leitwert: $\underline{Y} = \dfrac{1}{\underline{Z}}$
+### Übersicht: Impedanzen der Grundelemente
 
 | | Widerstand | Spule | Kondensator |
 |---|---|---|---|
 | $\underline{Z}$ | $R$ | $j\omega L$ | $\frac{1}{j\omega C} = -j \frac{1}{\omega C}$ |
 | $\varphi$ | $0$ | $+90°$ | $-90°$ |
 | $\underline{Y}$ | $\frac{1}{R}$ | $\frac{1}{j\omega L}$ | $j\omega C$ |
+
+Allgemein: $\underline{Z} = R + jX$
+
+- $R$: **Wirkwiderstand** (*resistance*)
+- $X$: **Blindwiderstand** (*reactance*), $X_L = \omega L$, $X_C = -\frac{1}{\omega C}$
 
 ### 📝 Aufgabe 19: Impedanzen
 
