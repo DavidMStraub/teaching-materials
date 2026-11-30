@@ -212,11 +212,13 @@ D) Die Spulenspannung bleibt gleich $U_0$.
 
 ### Energiedichte des Magnetfelds
 
-Im homogenen Feld mit Volumen $V$:
+Mit $L I = N \Phi$ (aus $L = \frac{N^2}{R_m}$ und $\Phi = \frac{N I}{R_m}$):
 
-$$W_m = \frac{1}{2} B H \cdot V = \frac{B^2}{2 \mu_0 \mu_r} \cdot V$$
+$$W_m = \frac{1}{2} L I \cdot I = \frac{1}{2} N I \cdot \Phi = \frac{1}{2} \, \Theta \, \Phi$$
 
-**Energiedichte** (Energie pro Volumen): $\boxed{w_m = \frac{1}{2} B H}$, analog zu $w_e = \frac{1}{2} E D$
+Homogener Abschnitt (Länge $\ell$, Querschnitt $A$): $\Theta = H \ell$, $\Phi = B A$:
+
+$$W_m = \frac{1}{2} B H \cdot \underbrace{A \ell}_{V} \qquad\Rightarrow\qquad \boxed{w_m = \frac{1}{2} B H = \frac{B^2}{2 \mu_0 \mu_r}}$$
 
 Bei gleichem $B$ ist die Energiedichte im Luftspalt $\mu_r$-mal größer als im Eisen: Die Energie sitzt im Luftspalt.
 
