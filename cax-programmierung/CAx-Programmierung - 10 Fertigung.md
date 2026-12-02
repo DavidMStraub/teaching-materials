@@ -43,17 +43,17 @@ David Straub
 
 ## Fertigung
 
-- **Netz** (*mesh*): wie aus exakter Geometrie Dreiecke werden und was dabei verloren geht
-- **Spiel** (*clearance*): ein Parameter, den die Fertigung bestimmt
-- **Fertigungsregeln** (*design for manufacturing*, DfM): als Prüffunktion über das Modell
-- **Übergabe** (*handover*): welche Datei an welches Verfahren geht und was nicht darin steht
+- **Netz** (*mesh*): wie die Datei für den Drucker entsteht und wie fein sie ist
+- **Nennmaß** (*nominal size*) und **Spiel** (*clearance*): was die Konstruktion festlegt und was das Verfahren verlangt
+- **Fertigungsprofil:** die Werte eines Verfahrens als eigene Daten, getrennt von den Parametern des Bauteils
+- **Fertigungsgerechte Konstruktion** (*design for manufacturing*, DfM): Regeln des Verfahrens im Modell anwenden und mit Tests prüfen
 
-*Durchgängiges Beispiel:* die Endplatte aus Einheit 8 und die Grundplatte aus Einheit 9.
+*Durchgängiges Beispiel:* Zapfen der Grundplatte und Bohrung der Endplatte.
 
 ### Ausgangspunkt: der Modul-Code aus Einheit 8
 
 ```python
-import math
+from dataclasses import dataclass
 
 import cadquery as cq
 from cadquery import func as cf
@@ -61,137 +61,226 @@ from cadquery import func as cf
 from w08.modul import ModulParam, endplatten
 
 p = ModulParam()
-unten, oben = endplatten(p).Solids()
 ```
 
-`unten` ist die untere Endplatte: 160 × 110 × 8 mm, Bohrung Ø 16 für den Zapfen der Grundplatte.
+### Einstieg: Die Teile passen nicht
 
-### Einstieg: Die Fertigung fragt zurück
+Grundplatte und Endplatte kommen aus dem 3D-Drucker. Der Zapfen geht nicht in die Bohrung.
 
-Ihr Release aus Einheit 9 enthält `modul.step`, `modul.stl` und `bom.csv`.
+Drei Vorschläge aus dem Team:
 
-| Empfänger | Rückfrage |
-|---|---|
-| 3D-Druck-Labor | „Der Zapfen der Grundplatte soll in die Bohrung der Endplatte. Passt das?“ |
-| Laserwerkstatt | „Wir schneiden die Endplatten aus 8-mm-Blech. Bitte die Kontur als DXF.“ |
-| Fräserei | „Welche Toleranz hat die Bohrung Ø 16?“ |
+1. In `ModulParam` den Wert `zapfen_d` von 16 auf 15,7 setzen.
+2. In `endplatten` die Bohrung fest um 0,3 mm größer machen.
+3. Im Slicer einstellen, dass Bohrungen größer gedruckt werden.
 
-**Welche Rückfrage beantwortet Ihr Release?**
+**Was bewirkt jeder Vorschlag? Was passiert jeweils, wenn die Grundplatte im nächsten Jahr gefräst wird?**
 
-## Theorie A: Vom Solid zum Netz
-
-### Ein Netz aus Dreiecken
-
-- Das Modell ist ein **B-Rep**: Jede Fläche ist exakt, eine Bohrung ist ein echter Zylinder.
-- Bildschirm, Slicer und FEM-Programm (Einheit 11) brauchen ein **Netz** (*mesh*) aus einfachen Stücken, für die Oberfläche aus Dreiecken.
-- **Tessellierung** (*tessellation*): exakte Geometrie in Dreiecke zerlegen. Ein ebenes Dreieck berührt eine gekrümmte Fläche nur, es fällt nie mit ihr zusammen.
-- **STL** ist eine Liste von Dreiecken, je drei Punkte und eine Normale. Keine Einheiten, keine Namen, kein Baum.
+## Theorie A: vom Modell zum Teil
 
 ### Vorhersage: die Bohrung im Netz
 
-Sie exportieren die Endplatte als STL. Die Bohrung hat im Modell Ø 16.
+Erste Spur: die Datei, die an den Drucker geht. Sie exportieren die Endplatte als STL, die Bohrung hat im Modell Ø 16.
 
-**Ist die Bohrung im Netz größer, kleiner oder gleich groß?**
+**Ist die Bohrung im Netz größer, kleiner oder gleich groß? Was heißt das für einen Zapfen Ø 16?**
 
 ### Der Kreis wird ein Vieleck
 
-![bg right:42% 90%](assets/tessellierung_kreis.svg)
+![bg right:40% 90%](assets/tessellierung_kreis.svg)
 
-- Die Punkte des Netzes liegen auf dem Kreis, die Sehnen (*chords*) dazwischen innen.
-- Kleinster Durchmesser im Netz bei n Punkten auf dem Kreis:
+- STL speichert ein **Netz** (*mesh*) aus Dreiecken. **Tessellierung** (*tessellation*): exakte Geometrie in Dreiecke zerlegen.
+- Die Punkte liegen auf dem Kreis, die Sehnen innen. Bei n Punkten: $d_\text{min} = d \cdot \cos\frac{\pi}{n}$
+- Die Bohrung im Netz ist kleiner als im Modell.
 
-$$d_\text{min} = d \cdot \cos\frac{\pi}{n}$$
+### Wie fein wird das Netz?
 
-- Das gilt für die Bohrung und für den Zapfen: Beide werden im Netz kleiner.
+![w:760](assets/tessellierung_toleranzen.svg)
 
-### Das Netz im Code: `tessellate`
-
-```python
-punkte, ecken = unten.tessellate(0.1, 0.5)   # tolerance, angularTolerance
-print(len(punkte), len(ecken))               # 130 120
-print(punkte[0].x, punkte[0].y, punkte[0].z)
-```
-
-- `punkte`: Liste von `cq.Vector` mit `x`, `y`, `z`
-- `ecken`: ein Tupel je Dreieck mit drei Nummern aus `punkte`
-
-| Argument | Bedeutung |
+| Argument | Definition |
 |---|---|
-| `tolerance` | größter Abstand zwischen Dreieck und Fläche, relativ zur Größe der Kante |
-| `angularTolerance` | größter Winkel zwischen benachbarten Dreiecken, in rad |
+| `tolerance` (*linear deflection*) | größter Abstand *h* zwischen einem Segment und der exakten Kurve oder Fläche |
+| `angularTolerance` (*angular deflection*) | größter Winkel *α* zwischen den Tangenten an beiden Enden eines Segments, in rad |
 
-Beide Grenzen gelten, die strengere bestimmt das Netz.
+### Beide Grenzen zusammen
 
-### Das Netz als Datei
+- Beide sind Obergrenzen. Das Netz wird so lange verfeinert, bis beide eingehalten sind.
+- Am Kreis hängen beide zusammen: $h = r\,(1 - \cos\frac{\alpha}{2})$
+- Bei kleinen Radien begrenzt *α* das Netz, bei großen Radien *h*.
+- Feiner heißt: mehr Dreiecke, größere Datei. Gröber heißt: Bohrungen und Zapfen schrumpfen sichtbar.
+
+### Das Netz exportieren
 
 ```python
+unten, oben = endplatten(p).Solids()
 unten.exportStl("endplatte.stl", tolerance=0.01, angularTolerance=0.1,
-                relative=False)                 # tolerance absolut in mm
-cq.exporters.export(unten, "endplatte.3mf")     # 3MF: Netz mit Einheiten
+                relative=False)
 ```
 
-- **STL** kennt keine Einheit. Millimeter sind nur eine Verabredung mit dem Slicer.
-- **3MF** speichert Einheiten und mehrere Objekte. CadQuery exportiert 3MF für ein einzelnes Shape, eine Baugruppe nicht.
-- Ein gültiges Solid ergibt ein geschlossenes, **wasserdichtes** (*watertight*) Netz. `isValid()` prüft die Topologie, ob die Form physikalisch Sinn ergibt, prüft es nicht.
-- Ein Shape merkt sich sein Netz und vernetzt nur feiner neu, nie gröber. Zum Vergleichen jedes Mal frisch bauen.
+- `relative=False`: `tolerance` gilt in mm. Mit `relative=True` (Standard) ist sie ein Anteil an der Größe der Kante.
+- Mit `tolerance=0.01` schrumpft die Bohrung um höchstens 0,02 mm im Durchmesser.
 
-### Spiel als Parameter
+### Nennmaß und Spiel
 
-- Zapfen Ø 16 in Bohrung Ø 16: Die Teile durchdringen sich nicht, Schnittmenge 0 mm³. Montieren lässt sich das trotzdem nicht.
-- **Spiel** (*clearance*): Die Bohrung ist um `spiel` größer als der Zapfen.
-- Ein FDM-Drucker druckt Bohrungen meist etwas zu klein und Außenmaße etwas zu groß. Wie viel, hängt vom Drucker ab.
-- Den passenden Wert findet man mit einem **Probekörper** (*test coupon*): mehrere Bohrungen mit verschiedenem Spiel, einmal drucken, ausprobieren.
+- **Nennmaß:** das Maß, das die Konstruktion festlegt. Zapfen und Bohrung haben beide das Nennmaß 16 mm.
+- Auch mit feinem Netz trifft kein Verfahren das Nennmaß genau. Jedes weicht selbst ab:
 
-## Praktikum A: Netz und Spiel
+| Verfahren | Abweichung des Verfahrens, Größenordnung |
+|---|---|
+| 3D-Druck (FDM) | Bohrungen 0,1 bis 0,3 mm zu klein, Außenmaße etwas zu groß |
+| Fräsen | wenige Hundertstel, wenn gefordert |
+| Laserschneiden | Schnittspalt (*kerf*) 0,1 bis 0,3 mm |
 
-### Aufgabe 1: Das Netz messen
+- **Spiel:** Die Bohrung ist um das Spiel größer als der Zapfen. Wie viel Spiel nötig ist, hängt vom Verfahren ab.
 
-Legen Sie `w10/netz.py` an.
+### Welche Werte gehören wohin?
 
-1. Vernetzen Sie die untere Endplatte mit `tolerance=0.1` und `angularTolerance` 0.5, 0.2 und 0.1. Bauen Sie die Platte dafür jedes Mal neu.
-2. Geben Sie jeweils die Anzahl der Dreiecke aus.
-3. Zählen Sie die Punkte auf der oberen Kante der Bohrung und berechnen Sie den kleinsten Durchmesser im Netz.
-4. Vergleichen Sie mit Ihrer Vorhersage.
+Ihr `ModulParam`:
 
-*Hinweise:* Ein Punkt liegt auf der Kante, wenn `abs(math.hypot(pt.x, pt.y) - 8) < 1e-6` und `abs(pt.z - 8) < 1e-6`. Benachbarte Flächen liefern dieselben Punkte doppelt. Ein `set` zählt jeden Punkt einmal: `kante.add((round(pt.x, 6), round(pt.y, 6)))`.
+`zell_b`, `zell_h`, `zell_t`, `zell_r`, `n_zellen`, `spacer`, `tab_l`, `tab_b`, `tab_t`, `platten_rand`, `platten_t`, `zapfen_d`
 
-### Aufgabe 2: Spiel als Parameter
+**Welche dieser Werte ändern sich, wenn das Modul gefräst statt gedruckt wird? Welche könnte ein Verfahren trotzdem einschränken?**
 
-1. Ergänzen Sie `ModulParam` in `w08/modul.py` um `spiel: float = 0.2`. Die Bohrung der Endplatten bekommt den Durchmesser `zapfen_d + spiel`.
-2. `pruefe` lehnt ein negatives Spiel ab.
-3. Schreiben Sie in `tests/test_w10.py` einen Test: Mit `angularTolerance=0.5` ist die Bohrung im Netz noch größer als `zapfen_d`.
-4. Läuft der Test auch mit `spiel=0.1`? Welche `angularTolerance` brauchen Sie dann?
+### Bohrung oder Zapfen?
 
-*Prüfen:* Die Tests aus Einheit 8 und 9 laufen weiter.
+Zapfen und Bohrung sollen 0,3 mm Spiel haben. Drei Möglichkeiten:
 
-*Hinweis:* Machen Sie aus der Zählung von Aufgabe 1 eine Funktion mit Durchmesser und Höhe der Kante als Argumente.
+- die Bohrung 0,3 mm größer
+- den Zapfen 0,3 mm kleiner
+- beide je 0,15 mm
+
+**Woran entscheiden Sie? Was muss in jedem Fall gelten?**
+
+### Das Fertigungsprofil als Dataclass
+
+```python
+@dataclass
+class Fertigung:
+    name: str                 # Unterordner im Release
+    format: str               # Dateiendung für die Fertigung
+    spiel: float              # mm, Bohrung größer als der Zapfen
+    fraeser_d: float | None   # mm, Fräser für Taschen; None: wird nicht gefräst
+
+DRUCK = Fertigung(name="druck", format="stl", spiel=0.3, fraeser_d=None)
+FRAESEN = Fertigung(name="fraesen", format="step", spiel=0.05, fraeser_d=6.0)
+```
+
+- Aufgebaut wie `ModulParam` aus Einheit 7: ein Wert je Feld, mit Typ und Einheit.
+- `ModulParam` beschreibt das Bauteil, `Fertigung` das Verfahren. Die Werte sind Beispiele, die echten Werte liefert die Fertigung.
+- Großbuchstaben (`DRUCK`) heißen: Konstante, wird nicht verändert (Einheit 7).
+
+### Das Spiel im Modell
+
+```python
+def endplatte_fuer(p: ModulParam, f: Fertigung) -> cf.Shape:
+    """Untere Endplatte mit Bohrung für das Verfahren f."""
+    unten, _ = endplatten(p).Solids()
+    if p.zapfen_d is None:                        # ohne Zapfen keine Bohrung
+        return unten
+    bohrung = cf.cylinder(d=p.zapfen_d + f.spiel, h=p.platten_t + 2)
+    return unten - bohrung.moved(cf.Location((0, 0, -1)))
+
+gedruckt = endplatte_fuer(p, DRUCK)
+gefraest = endplatte_fuer(p, FRAESEN)
+```
+
+- `endplatten(p)` bleibt unverändert und liefert das Teil mit Nennmaß.
+- Wir legen das Spiel in die Bohrung. Entscheidend ist, dass es an genau einer Stelle dazukommt, aus dem Profil.
+- `_` nimmt die obere Platte auf, die hier nicht gebraucht wird.
+
+## Praktikum A: Profile und Spiel
+
+### Aufgabe 1: Fertigungsprofile
+
+Legen Sie `w10/fertigung.py` an.
+
+1. Übernehmen Sie `Fertigung`, `DRUCK` und `FRAESEN` von der Folie.
+2. Schreiben Sie `endplatte_fuer(p, f)`.
+3. Zeigen Sie beide Varianten nebeneinander im Viewer. Sieht man den Unterschied?
+4. Geben Sie den Bohrungsdurchmesser beider Varianten aus.
+
+*Hinweis:* Die Kreiskanten eines Teils liefert `teil.edges("%CIRCLE").Edges()`, den Radius einer Kante `kante.radius()`.
+
+### Aufgabe 2: Ein Test für alle Profile
+
+Schreiben Sie in `tests/test_w10.py` einen Test, der für `DRUCK` und `FRAESEN` prüft:
+
+1. Zapfen und Bohrung durchdringen sich nicht.
+2. Jede Kreiskante der Endplatte hat mindestens den Durchmesser `zapfen_d + f.spiel`.
+
+Ergänzen Sie ein drittes Profil mit `spiel=0.0`. Beide Tests bleiben grün, die gedruckten Teile passen trotzdem nicht. Was prüfen Ihre Tests, was nicht? Wo müsste der Fehler auffallen?
+
+### Aufgabe 2: Hinweise
+
+*Hinweise:* `for f in [DRUCK, FRAESEN]:` im Test. Vor `p.zapfen_d + f.spiel` verengen: `assert p.zapfen_d is not None` (Einheit 7). Durchdringen wie in Einheit 9: `(a * b).Volume() > 0`. Der Zapfen sitzt bei z = 0 bis `platten_t` in der Bohrung: `cf.cylinder(d=p.zapfen_d, h=p.platten_t)`.
 
 ### Aufgabe 3: Ein Probekörper
 
-Schreiben Sie in `w10/probe.py` eine Funktion `probekoerper(zapfen_d, spiele)`:
+Den richtigen Wert für `DRUCK.spiel` findet man durch Ausprobieren, mit einem **Probekörper** (*test coupon*).
 
-- eine Platte, 4 mm dick, mit einer Bohrung `zapfen_d + s` für jedes Spiel `s` aus der Liste `spiele`
-- dazu ein einzelner Zapfen `zapfen_d` auf einer kleinen Scheibe
+Schreiben Sie in `w10/probe.py` eine Funktion `probekoerper(zapfen_d, spiele)`: eine Platte, 4 mm dick, mit einer Bohrung `zapfen_d + s` für jedes Spiel `s` aus der Liste `spiele`.
 
-Exportieren Sie beides als STL. Wählen Sie die Toleranz so, dass das Netz das kleinste Spiel nicht auffrisst, und begründen Sie die Wahl in einem Kommentar.
+*Prüfen:* Mit `spiele=[0.1, 0.2, 0.3, 0.4]` hat die Platte vier Zylinderflächen: `len(platte.faces("%CYLINDER").Faces())`.
 
-*Prüfen:* Mit `spiele=[0.0, 0.1, 0.2, 0.3]` hat die Platte vier Zylinderflächen: `len(platte.faces("%CYLINDER").Faces())`.
+*Zusatz:* ein passender Zapfen `zapfen_d` auf einer kleinen Scheibe. Wer Zugang zu einem Drucker hat, kann beides drucken.
 
-Wer Zugang zu einem Drucker hat, kann den Probekörper drucken.
+### Aufgabe 3: Wie fein muss das Netz sein?
 
-## Theorie B: Fertigungsregeln und Übergabe
+Exportieren Sie die Platte mit `relative=False` viermal, mit diesen Paaren aus `tolerance` und `angularTolerance`:
 
-### Fertigungsregeln
+(0.01, 0.1), (0.01, 1.0), (1.0, 0.1), (1.0, 1.0)
 
-Jedes Verfahren kann manche Formen nicht oder nur mit Aufwand herstellen. Die Grenzwerte gibt die Fertigung vor.
+1. Sagen Sie vorher: Welche Dateien sind fast gleich groß, welche viel kleiner?
+2. Vergleichen Sie die Dateigrößen. Erklären Sie das Ergebnis mit den beiden Grenzen.
+3. Im gröbsten Netz hat jede Bohrung 13 Punkte. Wie groß ist dort die Bohrung mit dem kleinsten Spiel? Passt der Zapfen noch?
+4. Wählen Sie Werte für den Export und begründen Sie sie in einem Kommentar.
 
-| Verfahren | Regel, Beispielwert | prüfbar an |
+## Theorie B: Regeln im Modell
+
+### Regeln der Verfahren
+
+| Verfahren | Regel, Beispiel | im Modell |
 |---|---|---|
-| 3D-Druck (FDM) | Überhang (*overhang*) höchstens 45° ohne Stützstruktur (*support*) | Normalen der Dreiecke |
-| Laserschneiden | Loch-Ø mindestens so groß wie die Blechdicke | Kreiskanten der Kontur |
-| Fräsen | Innenradius mindestens so groß wie der Fräserradius | Kanten der Rundungen |
+| 3D-Druck (FDM) | Überhang (*overhang*) höchstens 45° ohne Stützstruktur (*support*) | Lage auf dem Druckbett |
+| Fräsen | Innenecken mindestens mit dem Radius des Fräsers | Rundungen an Taschen |
+| Laserschneiden | nur ebene Konturen, Loch-Ø mindestens Blechdicke | 2D-Kontur, Kreiskanten |
 
-Fertigungsgerecht konstruieren (*design for manufacturing*, DfM) heißt, diese Regeln schon im Modell einzuhalten.
+Eine Regel kann das Modell **anwenden**: Es baut sich passend zum Verfahren. Oder ein Test **prüft** sie.
+
+### Eine Regel anwenden
+
+```python
+def tasche(f: Fertigung, l: float, b: float, t: float) -> cf.Shape:
+    """Werkzeug für eine Tasche l × b × t, Ecken passend zum Verfahren."""
+    werkzeug = cf.box(l, b, t)
+    if f.fraeser_d is not None:
+        werkzeug = cf.fillet(werkzeug, werkzeug.edges("|Z"), f.fraeser_d / 2)
+    return werkzeug
+
+print(tasche(FRAESEN, 60, 20, 4).isValid())     # True
+```
+
+Ein Fräser kann keine scharfe Innenecke fräsen. Mit `FRAESEN` bekommt die Tasche Ecken mit dem Radius des Fräsers.
+
+**Mit `DRUCK` bleiben die Ecken scharf. Ist das richtig? Was müsste für ein Laser-Profil gelten?**
+
+### Eine Regel prüfen
+
+```python
+def zu_kleine_loecher(teil: cf.Shape, min_d: float) -> list[float]:
+    """Durchmesser aller Kreiskanten, die kleiner als min_d sind."""
+    zu_klein = []
+    for kante in teil.edges("%CIRCLE").Edges():
+        d = 2 * kante.radius()
+        if d < min_d:
+            zu_klein.append(d)
+    return zu_klein
+
+# Laser-Regel: Loch mindestens so groß wie die Blechdicke
+blech_t = p.platten_t
+print(zu_kleine_loecher(endplatte_fuer(p, DRUCK), blech_t))     # []
+```
+
+- Das Muster kennen Sie von `pruefe` aus Einheit 8: über Teile des Modells laufen, mit dem Grenzwert vergleichen, Verstöße sammeln.
+- Eine leere Liste heißt: Die Regel ist erfüllt.
 
 ### Überhang
 
@@ -203,159 +292,72 @@ Ein FDM-Drucker legt Schicht auf Schicht. Jede Schicht braucht Material darunter
 
 ![w:820](assets/ueberhang.svg)
 
-- Die **Normale** (*normal*) eines Dreiecks zeigt aus dem Körper heraus. Überhang: $n_z < -\cos 45° \approx -0{,}71$
-- Dreiecke, die auf dem Druckbett liegen, zählen nicht.
-
-### Die Dreiecke als Daten
-
-```python
-def dreiecke(shape: cf.Shape) -> list[tuple[cq.Vector, float, float]]:
-    """Je Dreieck: Normale mit Länge 1, Fläche in mm², Höhe des Mittelpunkts."""
-    punkte, ecken = shape.tessellate(0.01, 0.1)
-    liste = []
-    for a, b, c in ecken:
-        A, B, C = punkte[a], punkte[b], punkte[c]
-        kreuz = (B - A).cross(C - A)
-        if kreuz.Length > 0:                         # entartete Dreiecke weglassen
-            liste.append((kreuz.normalized(), kreuz.Length / 2, (A.z + B.z + C.z) / 3))
-    return liste
-
-print(len(dreiecke(unten)))
-```
-
-- `(B - A).cross(C - A)`: das **Kreuzprodukt** (*cross product*) zweier Kanten. Es steht senkrecht auf dem Dreieck, seine Länge ist die doppelte Fläche.
-- `normalized()`: gleiche Richtung, Länge 1. Die Reihenfolge der Punkte sorgt dafür, dass die Normale nach außen zeigt.
-
-### Eine Regel als Funktion
-
-```python
-def zu_kleine_loecher(platte: cf.Shape, blech_t: float) -> list[float]:
-    """Laser: Durchmesser aller Löcher, die kleiner als die Blechdicke sind."""
-    zu_klein = []
-    for kante in platte.edges("%CIRCLE").Edges():
-        d = 2 * kante.radius()
-        if d < blech_t:
-            zu_klein.append(d)
-    return zu_klein
-
-print(zu_kleine_loecher(unten, p.platten_t))     # []
-```
-
-- Das Muster kennen Sie von `pruefe` aus Einheit 8: über Teile des Modells laufen, mit dem Grenzwert vergleichen, Verstöße sammeln.
-- Eine leere Liste heißt: Die Regel ist erfüllt.
-- `edges("%CIRCLE")` wählt alle Kreiskanten, `.Edges()` macht daraus eine Liste.
-
-### Übergabe an die Fertigung
-
-| Verfahren | Empfänger | Datei | steht nicht in der Datei |
-|---|---|---|---|
-| 3D-Druck | Slicer im Labor | STL oder 3MF | Orientierung, Material, Füllung |
-| Laserschneiden | Werkstatt mit CAM-Software | DXF, 2D-Kontur | Blechdicke, Material, Stückzahl |
-| Fräsen | CAM-Programmierung | STEP | Toleranzen, Passungen, Nullpunkt |
-
-- Werkzeugbahnen (*toolpaths*) und Maschinenbefehle erzeugen Slicer und CAM-System, nicht das CAD-Modell.
-- Was nicht in der Datei steht, geht als Text oder Zeichnung mit.
+**Angenommen, Sie müssen hochkant drucken. Wie müsste die Bohrung aussehen, damit nichts überhängt? Welches Feld bräuchte `Fertigung` dafür?**
 
 ### Wer gleicht aus?
 
-Der Laserstrahl schneidet einen Spalt von etwa 0,2 mm Breite (*kerf*). Der Slicer kann Bohrungen beim Drucken automatisch aufweiten.
+Ihr Profil `DRUCK` hat `spiel=0.3`. Das Labor stellt im Slicer ein, dass Bohrungen 0,2 mm größer gedruckt werden.
 
-**Wer gleicht das aus: Sie im Modell oder die Fertigung? Was passiert, wenn beide es tun?**
+**Was passiert mit Ihrer Bohrung? Wo gehört die Information hin, damit das nicht passiert?**
 
-### Ableitungen für die Übergabe
+### Release je Verfahren
 
-```python
-kontur = unten.faces("<Z")                       # Unterseite: Kontur mit Bohrung
-cq.exporters.export(kontur, "endplatte.dxf")     # 2D für den Laser
-unten.exportStep("endplatte.step")               # exakt, für die CAM-Programmierung
-unten.exportStl("endplatte.stl", tolerance=0.01, angularTolerance=0.1,
-                relative=False)                  # Netz für den Slicer
-```
+Das Release aus Einheit 9 erzeugt eine Datei für alle. Jetzt bekommt jedes Verfahren seine eigene:
 
-- `faces("<Z")` wählt die unterste Fläche. Die Endplatte ist überall gleich dick, ihre Unterseite ist die ganze Kontur.
-- **DXF** ist das übliche Format für 2D-Konturen. Es enthält Linien und Kreisbögen, exakt.
+| Verfahren | Datei | steht nicht in der Datei |
+|---|---|---|
+| 3D-Druck | STL | Material, Lage auf dem Druckbett, Einstellungen im Slicer |
+| Fräsen | STEP | Toleranzen, Oberflächen, Nullpunkt |
 
-### Ausblick: CAM
+Was nicht in der Datei steht, geht als Text mit.
 
-Ein CAM-System macht aus der Geometrie Maschinenbefehle, meist **G-Code**:
+## Praktikum B: Regeln und Release
 
-```text
-G0 X0 Y0 Z5        ; Eilgang über den Startpunkt
-G1 Z-2 F300        ; mit Vorschub 300 mm/min eintauchen
-G1 X80 F600        ; geradeaus fräsen
-```
+### Aufgabe 4: Taschen in der Grundplatte
 
-- **Slicer** wie PrusaSlicer lassen sich über die Kommandozeile aufrufen.
-- **ocp-freecad-cam** erzeugt Werkzeugbahnen für CadQuery-Shapes mit der CAM-Werkbank von FreeCAD. Die Bibliothek ist noch experimentell.
+In die Grundplatte kommt eine Tasche für Kabel: 60 × 20 mm, 3 mm tief, Mitte bei y = 25.
 
-## Praktikum B: Regeln und Übergabe
+1. Schreiben Sie `grundplatte_fuer(p, f)` mit der Tasche aus `tasche(f, ...)`.
+2. Schreiben Sie `zu_kleine_radien(teil, fraeser_d)` nach dem Muster von `zu_kleine_loecher`. Sie meldet alle Kreiskanten mit Radius unter `fraeser_d / 2`.
+3. Für `FRAESEN`: Die Funktion meldet Kanten. Welche, und sind sie ein Problem?
+4. Prüfen Sie die Druck-Variante mit einem Fräser Ø 6. Die Tasche hat scharfe Ecken. Was meldet Ihre Funktion, und warum?
 
-### Aufgabe 4: Überhang prüfen
+### Aufgabe 4: Hinweise
 
-Schreiben Sie in `w10/regeln.py` eine Funktion `ueberhang(shape, grenzwinkel=45.0)`. Sie gibt die Fläche der überhängenden Dreiecke in mm² zurück.
+*Hinweise:* `from w09.baugruppe import grundplatte, GRUNDPLATTE_T`. Die Tasche beginnt 3 mm unter der Oberseite: `cf.Location((0, 25, GRUNDPLATTE_T - 3))`. Machen Sie das Werkzeug 1 mm höher als die Tasche, damit es oben übersteht (Einheit 8).
 
-1. Nutzen Sie `dreiecke` von der Folie.
-2. Dreiecke auf dem Druckbett zählen nicht: Ihr Mittelpunkt liegt auf der Höhe des tiefsten Dreiecks.
-3. Prüfen Sie die Endplatte flach und hochkant: `unten.moved(rx=90)`.
-4. Wie ändert sich die Fläche mit `grenzwinkel=60`?
+### Aufgabe 5: Release je Verfahren
 
-*Prüfen:* flach 0 mm². Hochkant ist es genau der obere Teil der Bohrungswand.
+Schreiben Sie in `w10/release.py` eine Funktion `release(p, f, ordner)`:
 
-*Hinweise:* `math.cos(math.radians(45))`. Den tiefsten Mittelpunkt finden Sie mit einer Schleife wie in Aufgabe 1.
-
-### Aufgabe 5: Das Übergabepaket
-
-Schreiben Sie in `w10/uebergabe.py` eine Funktion `uebergabe(p, ordner)`. Sie legt drei Unterordner an:
-
-| Ordner | Inhalt |
-|---|---|
-| `druck/` | untere Endplatte als STL, mit der Toleranz aus Aufgabe 3 |
-| `laser/` | Kontur der Endplatte als DXF |
-| `fraesen/` | Grundplatte als STEP |
-
-In jeden Ordner kommt eine Datei `hinweise.txt` mit dem, was nicht in der Datei steht: Material, Dicke, Stückzahl, Spiel.
+1. Sie legt den Unterordner `f.name` an.
+2. Sie schreibt Grundplatte und Endplatte für das Verfahren `f`, im Format `f.format`.
+3. Sie schreibt eine Datei `hinweise.txt` mit Verfahren, Spiel und dem, was nicht in der Datei steht.
 
 ### Aufgabe 5: Prüfen und Hinweise
 
-*Prüfen:* Ein Test in `tests/test_w10.py` erzeugt das Paket in `tmp_path` und prüft, dass alle Dateien existieren: `(tmp_path / "laser" / "endplatte.dxf").exists()`.
+*Prüfen:* Ein Test erzeugt beide Releases in `tmp_path` und prüft, dass alle Dateien existieren: `(tmp_path / "druck" / "endplatte.stl").exists()`.
 
-*Hinweise:*
+*Hinweise:* `tmp_path` ist ein Ordner, den pytest jedem Test frisch übergibt. Eine Textdatei schreiben Sie wie die CSV-Datei aus Einheit 9: `datei.write(f"Spiel: {f.spiel} mm\n")`. Für STL und STEP brauchen Sie ein `if`.
 
-- `tmp_path` ist ein Argument, das pytest jedem Test als frischen, leeren Ordner übergibt.
-- Eine Textdatei schreiben Sie wie die CSV-Datei aus Einheit 9: `with open(pfad, "w") as datei:` und `datei.write(f"Spiel: {p.spiel} mm\n")`.
-- `from w09.baugruppe import grundplatte` holt Ihre Grundplatte.
-- Prüfen Sie vor dem Export mit `ueberhang` und `zu_kleine_loecher`. Ein Verstoß bricht mit `ValueError` ab.
+### Aufgabe 6 *(Zusatz)*: Ein Laser-Profil
 
-### Aufgabe 6 *(Zusatz)*: Innenradien beim Fräsen
-
-1. Fräsen Sie in Ihre Grundplatte eine Tasche 60 × 20 × 3 mm. Runden Sie die senkrechten Kanten des Werkzeugs vorher mit `cf.fillet` auf 2 mm.
-2. Schreiben Sie `zu_kleine_radien(teil, fraeser_d)`. Sie meldet alle Kreiskanten mit einem Radius kleiner als `fraeser_d / 2`.
-3. Für einen Fräser Ø 6: Welche Kanten meldet die Funktion? Welche davon sind ein echtes Problem?
-4. Bauen Sie die Tasche ohne Rundung. Was meldet Ihre Funktion jetzt, und warum?
-
-### Aufgabe 7 *(Zusatz)*: Der Slicer als Programm
-
-Falls PrusaSlicer auf Ihrem Rechner installiert ist:
-
-1. Rufen Sie den Slicer aus Python mit `subprocess.run` auf: `prusa-slicer --export-gcode endplatte.stl --output endplatte.gcode`.
-2. Lesen Sie Druckzeit und Filamentmenge aus den Kommentaren am Ende der G-Code-Datei.
-3. Wie ändert sich die Druckzeit zwischen flach und hochkant?
+1. Legen Sie ein Profil `LASER` an mit `format="dxf"` und einem Spiel Ihrer Wahl.
+2. Die Laser-Regel steht noch als `blech_t` im Code. Ergänzen Sie `Fertigung` um ein Feld `min_loch_d` und prüfen Sie mit `zu_kleine_loecher`.
+3. Exportieren Sie die Kontur der Endplatte als DXF: `cq.exporters.export(teil.faces("<Z"), "endplatte.dxf")`.
+4. Warum lässt sich die Grundplatte so nicht lasern? Was müsste sich an der Konstruktion ändern?
 
 ## Abschluss
 
-### Die Rückfragen vom Anfang
+### Was ändern Sie jetzt?
 
-| Rückfrage | Antwort jetzt |
-|---|---|
-| „Passt der Zapfen in die Bohrung?“ | |
-| „Bitte die Kontur als DXF.“ | |
-| „Welche Toleranz hat die Bohrung Ø 16?“ | |
-
-**Was können Sie jetzt beantworten, und mit welcher Funktion? Was bleibt offen?**
+1. Ein neuer Drucker druckt Bohrungen genauer. Was ändern Sie im Code?
+2. Die Grundplatte soll künftig gelasert werden. Reicht ein neues Profil?
+3. Zurück zum Einstieg: Welcher der drei Vorschläge hätte funktioniert, und bis wann?
 
 ### Leseauftrag & Ausblick
 
-- **Leseauftrag:** Buch Kapitel 10
-- **Vertiefung:** Drucken Sie Ihren Probekörper und tragen Sie das Spiel, das passt, als Standardwert in `ModulParam` ein.
-- **Nächste Woche:** Simulation: das zweite Netz, diesmal im Inneren des Körpers
+- **Leseauftrag:** Buch Kapitel 10, Abschnitte zu STL und zum Druck
+- **Vertiefung:** Drucken Sie Ihren Probekörper und tragen Sie das Spiel, das passt, in `DRUCK` ein.
+- **Nächste Woche:** Simulation: ein zweites Netz, diesmal durch das ganze Volumen
 - Bis dahin: `w10/` und `tests/test_w10.py` committet und gepusht, Pipeline grün

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -10 900 200" width="900" height="200" font-family="Inter, 'DejaVu Sans', sans-serif">
+  <rect y="-10" width="900" height="200" fill="#ffffff"/>
+
+  <!-- exakte Kurve: Kreisbogen, Ausschnitt -->
+  <path d="M150,180.4 A600,600 0 0 1 244.8,136.2 A600,600 0 0 1 655.2,136.2 A600,600 0 0 1 750,180.4"
+        fill="none" stroke="#1f6fc4" stroke-width="4"/>
+  <text x="40" y="160" fill="#1f6fc4" font-size="24">exakte</text>
+  <text x="40" y="188" fill="#1f6fc4" font-size="24">Kurve</text>
+
+  <!-- Netz: Sehne -->
+  <line x1="244.8" y1="136.2" x2="655.2" y2="136.2" stroke="#333" stroke-width="3"/>
+  <circle cx="244.8" cy="136.2" r="7" fill="#333"/>
+  <circle cx="655.2" cy="136.2" r="7" fill="#333"/>
+  <text x="450" y="172" text-anchor="middle" fill="#333" font-size="24">Segment des Netzes (Sehne)</text>
+
+  <!-- Abweichung h -->
+  <line x1="450" y1="100" x2="450" y2="136.2" stroke="#c0392b" stroke-width="6"/>
+  <text x="438" y="127" text-anchor="end" fill="#c0392b" font-size="28" font-style="italic">h</text>
+
+  <!-- Tangenten an beiden Enden -->
+  <line x1="244.8" y1="136.2" x2="450" y2="61.5" stroke="#2e8b57" stroke-width="2.5"/>
+  <line x1="450" y1="61.5" x2="620" y2="-0.4" stroke="#2e8b57" stroke-width="2" stroke-dasharray="7 6"/>
+  <line x1="450" y1="61.5" x2="655.2" y2="136.2" stroke="#2e8b57" stroke-width="2.5"/>
+  <path d="M525.8,33.9 A80,80 0 0 1 525.8,88.9" fill="none" stroke="#2e8b57" stroke-width="3"/>
+  <text x="540" y="70" fill="#2e8b57" font-size="28" font-style="italic">α</text>
+</svg>
