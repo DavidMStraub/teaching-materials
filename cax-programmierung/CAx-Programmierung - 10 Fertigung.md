@@ -77,6 +77,15 @@ Drei Vorschläge aus dem Team:
 
 ## Theorie A: vom Modell zum Teil
 
+### Ein Netz aus Dreiecken
+
+![bg right:35% 90%](assets/cax02_mesh.png)
+
+- Das Modell ist ein **B-Rep**: Jede Fläche ist exakt, eine Bohrung ist ein echter Zylinder.
+- Slicer, Bildschirm und FEM-Programm (Einheit 11) brauchen ein **Netz** (*mesh*) aus Dreiecken.
+- **Tessellierung** (*tessellation*): exakte Geometrie in Dreiecke zerlegen.
+- **STL** ist eine Liste von Dreiecken. Keine Einheiten, keine Namen, kein Baum.
+
 ### Vorhersage: die Bohrung im Netz
 
 Erste Spur: die Datei, die an den Drucker geht. Sie exportieren die Endplatte als STL, die Bohrung hat im Modell Ø 16.
@@ -87,7 +96,6 @@ Erste Spur: die Datei, die an den Drucker geht. Sie exportieren die Endplatte al
 
 ![bg right:40% 90%](assets/tessellierung_kreis.svg)
 
-- STL speichert ein **Netz** (*mesh*) aus Dreiecken. **Tessellierung** (*tessellation*): exakte Geometrie in Dreiecke zerlegen.
 - Die Punkte liegen auf dem Kreis, die Sehnen innen. Bei n Punkten: $d_\text{min} = d \cdot \cos\frac{\pi}{n}$
 - Die Bohrung im Netz ist kleiner als im Modell.
 
