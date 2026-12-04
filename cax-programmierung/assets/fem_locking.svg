@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 760" width="500" height="760" font-family="Inter, 'DejaVu Sans', sans-serif">
+  <rect width="500" height="760" fill="#ffffff"/>
+
+  <!-- oben: echte Biegung -->
+  <text x="250" y="40" text-anchor="middle" fill="#2e7d32" font-size="32" font-weight="600">Biegung, exakt</text>
+  <rect x="150" y="100" width="200" height="140" fill="none" stroke="#bbb" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M 142,93 Q 250,53 358,93 L 339,252 Q 250,222 161,252 Z"
+        fill="#2e7d32" fill-opacity="0.12" stroke="#2e7d32" stroke-width="3.5"/>
+  <text x="250" y="300" text-anchor="middle" fill="#333" font-size="27">Kanten krumm,</text>
+  <text x="250" y="334" text-anchor="middle" fill="#333" font-size="27">Ecken rechtwinklig</text>
+
+  <!-- unten: lineares Element -->
+  <text x="250" y="430" text-anchor="middle" fill="#1f6fc4" font-size="32" font-weight="600">lineares Element</text>
+  <rect x="150" y="490" width="200" height="140" fill="none" stroke="#bbb" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M 142,483 L 358,483 L 339,642 L 161,642 Z"
+        fill="#1f6fc4" fill-opacity="0.12" stroke="#1f6fc4" stroke-width="3.5"/>
+  <path d="M 168,483 A 26,26 0 0 1 145,506" fill="none" stroke="#c0392b" stroke-width="3.5"/>
+  <path d="M 332,483 A 26,26 0 0 0 355,506" fill="none" stroke="#c0392b" stroke-width="3.5"/>
+  <text x="250" y="690" text-anchor="middle" fill="#333" font-size="27">Kanten gerade,</text>
+  <text x="250" y="724" text-anchor="middle" fill="#c0392b" font-size="27">Ecken verzerrt: Schub</text>
+</svg>
