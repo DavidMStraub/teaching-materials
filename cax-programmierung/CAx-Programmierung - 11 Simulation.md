@@ -55,7 +55,7 @@ David Straub
 ![w:1100](assets/fem_pipeline.svg)
 
 - Jeder Schritt ist Open Source und wird aus Python aufgerufen.
-- Ändert sich ein Parameter, läuft die ganze Pipeline neu: kein Export, kein Klicken, keine Lasten neu zuweisen.
+- Ändert sich ein Parameter, läuft die ganze Pipeline neu, ohne Export und ohne Lasten von Hand neu zuzuweisen.
 
 ### Einstieg: Wie stark biegt sich der Balken?
 
@@ -63,7 +63,7 @@ David Straub
 
 Stahl, 120 × 20 × 8 mm, an einem Ende fest eingespannt, am anderen 200 N nach unten.
 
-Ein Programm zeigt ein buntes Bild und eine Zahl.
+Ein FEM-Programm zeigt ein Farbbild und eine Zahl.
 
 **Woran erkennen Sie, ob die Zahl stimmt?**
 
@@ -75,7 +75,7 @@ In Einheit 10 haben Sie die Endplatte als STL für den Drucker exportiert.
 
 ## Theorie A: vom Modell zum Netz
 
-### STL-Haut und FEM-Netz
+### STL-Netz und FEM-Netz
 
 ![w:680](assets/stl_vs_fem.png)
 
@@ -89,26 +89,31 @@ In Einheit 10 haben Sie die Endplatte als STL für den Drucker exportiert.
 ### Warum zerlegen?
 
 - Durchbiegung, Spannung, Temperatur gehorchen einer **Differentialgleichung**.
-- Für einen geraden Balken gibt es eine Lösung auf Papier. Für ein Teil mit Bohrungen und Rundungen gibt es keine.
-- **FEM:** das Volumen in **Elemente** zerlegen, die an **Knoten** (*nodes*) zusammenhängen. In jedem Element ist die Lösung eine einfache Funktion.
-- Aus der Differentialgleichung wird ein lineares Gleichungssystem:
+- Für einen geraden Balken lässt sich die Gleichung von Hand lösen, für ein Teil mit Bohrungen und Rundungen nicht.
+- **FEM:** das Volumen in **Elemente** zerlegen, die an **Knoten** (*nodes*) zusammenhängen.
+- In jedem Element ist die Lösung eine einfache **Ansatzfunktion** (*shape function*), festgelegt durch die unbekannten Werte an den Knoten.
+- Ist die Differentialgleichung **linear** und **zeitunabhängig**, entsteht daraus ein lineares Gleichungssystem für die Knotenwerte:
 
 $$K\,\mathbf{u} = \mathbf{f}$$
 
-### Das kleinste Netz: zwei Federn
+### Ein Federmodell
 
 ![w:800](assets/fem_federn.svg)
 
+- Ein Zugstab gehorcht $EA\,u'' = 0$ ($E$: Elastizitätsmodul, $A$: Querschnitt). In Stücke der Länge $l$ zerlegt, mit linearer Ansatzfunktion, wird jedes Stück eine Feder mit $k = EA/l$.
 - Zwei Elemente, drei Knoten. Jeder Knoten hat eine Unbekannte: seine Verschiebung $u_i$.
-- Eine Feder zwischen Knoten $i$ und $j$ liefert ihre **Elementmatrix**:
+
+**Feder 1 ist um $u_1 - u_0$ gedehnt. Welche Kraft hat sie?**
+
+### Gleichgewicht an jedem Knoten
+
+Eine Feder zwischen Knoten $i$ und $j$, in Matrixform: ihre **Elementmatrix**
 
 $$k\begin{pmatrix}1 & -1\\ -1 & 1\end{pmatrix}\begin{pmatrix}u_i\\ u_j\end{pmatrix} = \begin{pmatrix}f_i\\ f_j\end{pmatrix}$$
 
-### Aufgabe an der Tafel: die Matrix zusammenbauen
+$f_i$, $f_j$: die Kräfte, die von außen an den Knoten angreifen.
 
-![w:620](assets/fem_federn.svg)
-
-**Stellen Sie $K$ für alle drei Knoten auf (3 × 3). Wohin kommen die Einträge von Feder 1, wohin die von Feder 2? Was passiert an Knoten 1?**
+**Knoten 1 gehört zu beiden Federn, von außen greift dort nichts an. Wie lautet das Kräftegleichgewicht an Knoten 1?**
 
 ### Die Gesamtmatrix
 
@@ -118,7 +123,7 @@ $$\begin{pmatrix}200 & -200 & 0\\ -200 & 300 & -100\\ 0 & -100 & 100\end{pmatrix
 - $f_0$ ist die Kraft, mit der die Wand hält. Sie ist unbekannt.
 - $K$ heißt **Steifigkeitsmatrix** (*stiffness matrix*), die $u_i$ sind die **Freiheitsgrade** (*degrees of freedom*, DOF).
 
-**Lösen Sie das System. Was passiert?**
+**Ich gebe dieses System an NumPy. Was erwarten Sie?**
 
 ### Einspannen und lösen
 
@@ -146,9 +151,8 @@ print(u)                                # [1. 3.]
 | Elementmatrix aus | $k$ | Geometrie, $E$, $\nu$ |
 | Größe von $K$ | 3 × 3 | einige Tausend × einige Tausend |
 
-- $E$: Elastizitätsmodul. $\nu$: **Querkontraktionszahl** (*Poisson's ratio*), für Stahl 0,3.
-- Im Element wird die Verschiebung durch eine **Ansatzfunktion** (*shape function*) beschrieben.
-- **P1:** linear, Knoten nur an den Ecken. **P2:** quadratisch, zusätzlich Knoten auf den Kantenmitten.
+- $\nu$: **Querkontraktionszahl** (*Poisson's ratio*), für Stahl 0,3.
+- Ansatzfunktion im Tetraeder: **P1** linear, Knoten nur an den Ecken. **P2** quadratisch, zusätzlich Knoten auf den Kantenmitten.
 
 ### Randbedingungen
 
@@ -198,7 +202,7 @@ def balken(L: float = 120.0, b: float = 20.0, h: float = 8.0,
 - **Gmsh**: Open-Source-Netzgenerator, ein Standardwerkzeug in Forschung und Lehre. Netze in 1D, 2D und 3D, wählbare Algorithmen, Elementgröße ortsabhängig steuerbar, Elemente höherer Ordnung.
 - Geometrie über **OCCT**, denselben Kernel wie CadQuery: Das Modell kommt als exaktes B-Rep an.
 - **Physikalische Gruppen** (*physical groups*) sind ein Begriff aus Gmsh: Teile der Geometrie mit Namen, die mit dem Netz gespeichert werden.
-- **cadgmsh** ist ein kleines Hilfspaket von mir: CadQuery-Form direkt übergeben, Gruppen aus CAD-Flächen, Ergebnis als `meshio.Mesh`. Alles andere ist Gmsh, `options={...}` reicht Gmsh-Optionen durch.
+- **cadgmsh** ist ein kleines Hilfspaket von mir: CadQuery-Form direkt übergeben, Gruppen aus CAD-Flächen, Ergebnis als `meshio.Mesh`. Weitere Einstellungen sind Gmsh-Optionen, `options={...}` reicht sie durch.
 
 ### Das Volumennetz mit cadgmsh
 
@@ -235,7 +239,7 @@ pv.from_meshio(to_meshio(mesh)).plot(show_edges=True, color="lightgray")
 
 **Was ändert sich, wenn `lc` von 4 auf 2 sinkt? Wie viele Knoten erwarten Sie ungefähr?**
 
-### Benannte Flächen: die Brücke zur Rechnung
+### Benannte Flächen
 
 ```python
 print(mesh.boundaries.keys())                  # fest, last
@@ -299,7 +303,7 @@ Balken mit Bohrung, `lc=4`: 658 Knoten. Mit Krümmung: 798 Knoten, die zusätzli
 
 - Kleine Rundungen und Fasen brauchen viele kleine Elemente, ändern die Durchbiegung aber kaum.
 - **Vereinfachen** (*defeaturing*): sie für die Rechnung weglassen.
-- Im parametrischen Modell ist das ein Parameter, etwa `r: float | None`. Für die FEM: `r=None`. Kein zweites Modell.
+- Im parametrischen Modell ist das ein Parameter, etwa `r: float | None`. Für die FEM: `r=None`.
 
 ## Praktikum A: Modell und Netz
 
@@ -355,7 +359,7 @@ Schreiben Sie in `tests/test_w11.py` einen Test: Für `L` gleich 120 und 150 lie
 | Modell, B-Rep | CadQuery | build123d |
 | Vernetzen | Gmsh über `cadgmsh` | Netgen, TetGen |
 | Netz austauschen | `meshio` | liest und schreibt `.msh`, `.vtu`, `.inp` … |
-| FEM | `scikit-fem` | FEniCSx, SfePy; CalculiX, Elmer über eine Netzdatei |
+| FEM | `scikit-fem` | FEniCSx, SfePy; CalculiX über eine Netzdatei |
 | Ansehen | PyVista | ParaView |
 
 - `scikit-fem`: klein, reines Python, Gleichungen direkt im Code. Gut zum Verstehen und für mittlere Probleme.
@@ -384,7 +388,7 @@ basis = Basis(mesh, ElementVector(ElementTetP1()))   # 3 Freiheitsgrade je Knote
 K = linear_elasticity(lam, mu).assemble(basis)
 ```
 
-- `scikit-fem` rechnet mit den **Lamé-Parametern** $\lambda$ und $\mu$ statt mit $E$ und $\nu$. Dieselbe Physik, das Hookesche Gesetz in 3D.
+- `scikit-fem` rechnet mit den **Lamé-Parametern** $\lambda$ und $\mu$ statt mit $E$ und $\nu$. Beide Paare beschreiben das Hookesche Gesetz in 3D.
 - Einheiten: mm, N, MPa. Dann kommt die Verschiebung in mm heraus.
 
 ### Last, Einspannung, Lösen
@@ -425,10 +429,8 @@ $$\delta = \frac{F L^3}{3 E I}, \qquad I = \frac{b\,h^3}{12}$$
 E, L, b, h = 210e3, 120.0, 20.0, 8.0
 I = b * h**3 / 12
 delta_eb = F * L**3 / (3 * E * I)
-print(delta_eb)
+print(delta_eb)                         # 0,643 mm
 ```
-
-**Rechnen Sie mit. Welcher Wert kommt heraus?**
 
 ### Die FEM gegen die Handrechnung
 
@@ -455,9 +457,9 @@ print(delta_eb)
 - Bei Biegung werden die Kanten eines kleinen Balkenstücks krumm.
 - Ein lineares Element hat nur gerade Kanten. Es verzerrt sich und erzeugt dabei zusätzlichen, falschen Schub.
 - Dieser Schub kostet Energie, das Element wirkt zu steif: **Schubversteifung** (*shear locking*).
-- Bei P2 können sich die Kanten krümmen, das Element kann Biegung abbilden. Die Elementwahl ist eine Entscheidung wie die Netzfeinheit.
+- Bei P2 können sich die Kanten krümmen, das Element kann Biegung abbilden.
 
-### P2: eine Zeile Unterschied
+### Quadratische Elemente (P2)
 
 ```python
 from skfem import ElementTetP2
@@ -472,9 +474,9 @@ print(basis.N)                       # Anzahl der Freiheitsgrade
 | P1 | 1 767 | 59 % |
 | P2 | 10 353 | 99 % |
 
-Mehr Freiheitsgrade, für Biegung trotzdem billiger als ein feines P1-Netz.
+P2 hat mehr Freiheitsgrade, braucht für dieselbe Genauigkeit bei Biegung aber weniger als P1.
 
-### Eine eigene Form für die Last
+### Die Flächenlast
 
 ```python
 from skfem import FacetBasis, LinearForm
@@ -534,7 +536,7 @@ mesh.save("balken.vtu",
 - `.vtu` ist das Format von **ParaView**: Schnitte, Verformung überhöht, Werte entlang einer Linie.
 - Die Datei enthält Netz und Ergebnis. Sie geht an jemanden, der kein Python hat.
 
-### Die ganze Pipeline in einer Funktion
+### Die Pipeline als Funktion
 
 ```python
 def durchbiegung(teil: cf.Shape, lc: float, element=ElementTetP2,
@@ -556,19 +558,19 @@ def durchbiegung(teil: cf.Shape, lc: float, element=ElementTetP2,
     return -u[basis.nodal_dofs[2]].min()
 ```
 
-### Parameter rein, Zahl raus
+### Eine Parameterstudie
 
 ```python
 for h_neu in [6.0, 8.0, 10.0]:
     print(h_neu, durchbiegung(balken(h=h_neu), lc=4.0))
 ```
 
-- Ein neues Modell, ein neues Netz, eine neue Rechnung: eine Zeile in der Schleife.
-- Genau das braucht Einheit 12: Ein Optimierer ruft eine solche Funktion viele Male auf.
+- Jeder Durchlauf baut Modell und Netz neu und rechnet.
+- Einheit 12 nutzt das: Ein Optimierer ruft eine solche Funktion viele Male auf.
 
 **Wie sollte sich die Durchbiegung zwischen h = 6 und h = 10 ändern?**
 
-### Die FEM als Test
+### Ein Test gegen die Handrechnung
 
 ```python
 def test_durchbiegung_gegen_handrechnung():
@@ -578,7 +580,7 @@ def test_durchbiegung_gegen_handrechnung():
 ```
 
 - Die Handrechnung ist der **Plausibilitätstest** (*sanity check*) der Simulation, wie `assert` für die Geometrie (Einheiten 7 und 8).
-- Ändert jemand Element, Last oder Gruppen, wird der Test rot. Ein buntes Bild verrät das nicht.
+- Ändert jemand Element, Last oder Gruppen, wird der Test rot.
 
 ## Praktikum B: rechnen und prüfen
 
@@ -610,13 +612,13 @@ def test_durchbiegung_gegen_handrechnung():
 2. Wo sitzt die größte Spannung? Wie groß ist sie?
 3. Rechnen Sie von Hand die Spannung im Restquerschnitt: $M = F \cdot 105$ mm, Breite $b - 6$. Um welchen Faktor liegt die FEM darüber?
 
-*Hinweis:* `durchbiegung` gibt nur eine Zahl zurück. Nehmen Sie den Code der Folien „P2: eine Zeile Unterschied“ bis „Ergebnisse weitergeben“, mit `mesh = vernetze(balken(loch_d=6), 4.0, options=...)` und `F = 200.0`.
+*Hinweis:* `durchbiegung` gibt nur eine Zahl zurück. Nehmen Sie den Code der Folien „Quadratische Elemente (P2)“ bis „Ergebnisse weitergeben“, mit `mesh = vernetze(balken(loch_d=6), 4.0, options=...)` und `F = 200.0`.
 
 ## Abschluss
 
 ### Was nehmen Sie mit?
 
-1. Ein Kollege schickt ein Modell mit 200 kleinen Rundungen zur FEM. Was tun Sie vor dem Vernetzen?
+1. Sie bekommen ein Modell mit 200 kleinen Rundungen zur FEM. Was tun Sie vor dem Vernetzen?
 2. Ihr Test gegen die Handrechnung wird nach einer Änderung rot. Wo suchen Sie zuerst?
 3. Statt der Durchbiegung interessiert jetzt die Erwärmung. Welche Schritte der Pipeline ändern sich?
 
