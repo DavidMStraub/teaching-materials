@@ -148,6 +148,7 @@ jobs:
             CONVERTER=./scripts/convert-to-pdf-typst.sh
             case "$basename_file" in
               *"Cheat Sheet"*) CONVERTER=./scripts/convert-cheatsheet-typst.sh ;;
+              *"Formelsammlung"*) CONVERTER=./scripts/convert-formelsammlung-typst.sh ;;
             esac
 
             echo "Converting $file to PDF with $CONVERTER..."
