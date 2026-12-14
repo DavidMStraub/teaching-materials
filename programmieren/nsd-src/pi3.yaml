@@ -1,0 +1,10 @@
+body:
+  - "summe = 0"
+  - for: "für jedes wert in [4, 7, 2, 9]"
+    body:
+      - if: "wert > 5"
+        then:
+          - "summe = summe + wert"
+        else:
+          - "(***) summe = summe - 1"
+  - "Ausgabe: summe"

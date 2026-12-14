@@ -315,3 +315,43 @@ Nächste Woche: **Diagramme mit matplotlib**, Ihre Daten als Bild
 
 - Üben: KI-Quizze auf OneTutor: https://link.hm.edu/vkej
 - Fragen: jederzeit im Matrix-Chat
+
+## Struktogramme lesen
+
+### 🗳️ Welches Struktogramm passt zum Code?
+
+```python
+n = 5
+while n > 0:
+    print(n)
+    n -= 1
+print("Start!")
+```
+
+![bg right:55% 90%](assets/nsd/pi1.svg)
+
+### 🗳️ Was gibt das Struktogramm aus?
+
+A) `18`
+
+B) `23`
+
+C) `24`
+
+D) `2 4 8 13 18 23`
+
+![bg right:50% 80%](assets/nsd/pi2.svg)
+
+### 🗳️ Was gibt das Struktogramm aus, mit und ohne (\*\*\*)?
+
+Der Block (\*\*\*) wird entfernt, der Nein-Zweig bleibt leer (∅).
+
+A) `14` und `14`
+
+B) `22` und `16`
+
+C) `14` und `22`
+
+D) `14` und `16`
+
+![bg right:55% 95%](assets/nsd/pi3.svg)

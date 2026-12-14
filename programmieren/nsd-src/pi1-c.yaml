@@ -1,0 +1,8 @@
+title: C
+body:
+  - "n = 5"
+  - while: "solange n > 0"
+    body:
+      - "Ausgabe: n"
+      - "n = n - 1"
+  - "Ausgabe: \"Start!\""

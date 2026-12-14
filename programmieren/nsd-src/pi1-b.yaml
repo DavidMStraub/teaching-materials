@@ -1,0 +1,9 @@
+title: B
+body:
+  - "n = 5"
+  - if: "n > 0"
+    then:
+      - "Ausgabe: n"
+      - "n = n - 1"
+    else: []
+  - "Ausgabe: \"Start!\""
