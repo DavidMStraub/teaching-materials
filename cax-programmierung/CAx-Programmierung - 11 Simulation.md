@@ -48,7 +48,7 @@ David Straub
 - **FEM mit Python:** das Netz mit Open-Source-Werkzeugen rechnen und das Ergebnis prüfen
 - Dafür die Grundlagen der **Finite-Elemente-Methode** (*finite element method*, FEM)
 
-*Durchgängiges Beispiel:* ein Kragbalken aus Stahl, den Einheit 12 leichter macht.
+*Durchgängiges Beispiel:* ein Kragbalken aus Stahl.
 
 ### Das Ziel: eine Pipeline in einem Skript
 
@@ -222,7 +222,7 @@ mesh = vernetze(balken(), lc=4.0)
 
 - `dim=3`: Tetraeder im Volumen. `lc`: größte Elementgröße in mm.
 - `physical` gibt CAD-Flächen einen Namen. `from_meshio` macht daraus ein Netz für `scikit-fem`.
-- `options`: weitere Gmsh-Einstellungen, gleich mehr dazu. `None` heißt: keine.
+- `options`: weitere Gmsh-Einstellungen. `None` heißt: keine.
 
 ### Das Netz ansehen
 
@@ -249,7 +249,7 @@ print(x.min(), x.max())                        # -60.0 -60.0
 ```
 
 - Aus jeder physikalischen Gruppe wird eine Gruppe von Dreiecken auf dem Rand des Netzes.
-- Später setzt die Rechnung genau dort Einspannung und Last an.
+- An diesen Dreiecken setzt die Rechnung Einspannung und Last an.
 
 **Sie ändern `L` auf 150. Liegen „fest“ und „last“ noch richtig? Was müssten Sie ändern, wenn die Gruppen fest an Koordinaten hingen?**
 
@@ -262,7 +262,7 @@ teil = balken(loch_d=6)
 bohrung = teil.faces("%CYLINDER")
 ```
 
-**Der Balken bekommt später Rundungen an den vier Längskanten. Was liefert `teil.faces("%CYLINDER")` dann?**
+**Angenommen, der Balken hat Rundungen an den vier Längskanten. Was liefert `teil.faces("%CYLINDER")` dann?**
 
 ### Selektoren mit Lage
 
@@ -566,7 +566,6 @@ for h_neu in [6.0, 8.0, 10.0]:
 ```
 
 - Jeder Durchlauf baut Modell und Netz neu und rechnet.
-- Einheit 12 nutzt das: Ein Optimierer ruft eine solche Funktion viele Male auf.
 
 **Wie sollte sich die Durchbiegung zwischen h = 6 und h = 10 ändern?**
 
@@ -622,9 +621,8 @@ def test_durchbiegung_gegen_handrechnung():
 2. Ihr Test gegen die Handrechnung wird nach einer Änderung rot. Wo suchen Sie zuerst?
 3. Statt der Durchbiegung interessiert jetzt die Erwärmung. Welche Schritte der Pipeline ändern sich?
 
-### Leseauftrag & Ausblick
+### Leseauftrag
 
 - **Leseauftrag:** Buch Kapitel 10, Abschnitt zur Vernetzung für die Simulation, und Kapitel 11
 - **Vertiefung:** Dieselbe Pipeline löst mit `laplace` statt `linear_elasticity` ein Wärmeproblem, mit einem Freiheitsgrad je Knoten (Buch Kapitel 11).
-- **Nächste Woche:** Optimierung. Der Balken soll so leicht wie möglich werden, ohne zu weit durchzubiegen.
-- Bis dahin: `w11/` und `tests/test_w11.py` committet und gepusht, CI grün
+- `w11/` und `tests/test_w11.py` committet und gepusht, CI grün
