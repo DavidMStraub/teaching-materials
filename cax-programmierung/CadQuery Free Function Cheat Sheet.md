@@ -21,12 +21,14 @@ Längen in mm, Winkel in Grad.
 
 ## Kurven und Profile
 
-Alle Kurven liegen in der XY-Ebene, um den Ursprung zentriert.
+Kreis, Bogen aus `makeCircle`, Ellipse und Rechteck liegen in der XY-Ebene, um den Ursprung zentriert; die übrigen Kurven laufen durch die angegebenen Punkte.
 
 | Aufruf | Ergebnis |
 |:---|:---|
 | `cf.segment(p1, p2)` | Strecke (Edge) |
-| `cf.circle(r)` · `cf.circle(r, start, end)` | Kreis bzw. Kreisbogen (Edge), **Radius** |
+| `cf.circle(r)` | Kreis (Edge), **Radius** |
+| `cf.Edge.makeCircle(r, angle1=start, angle2=end)` | Kreisbogen von `start` bis `end` (Edge), **Radius** |
+| `cf.Edge`​`.makeThreePointArc(p1, p2, p3)` | Kreisbogen von `p1` über `p2` nach `p3` (Edge) |
 | `cf.ellipse(r1, r2)` | Ellipse (Edge), Halbachsen in X und Y |
 | `cf.spline(p1, p2, …, periodic=False)` | B-Spline durch die Punkte (Edge) |
 | `cf.polyline(p1, p2, …)` | offener Linienzug (Wire) |
