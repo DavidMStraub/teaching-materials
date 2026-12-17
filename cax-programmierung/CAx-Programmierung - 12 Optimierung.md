@@ -188,6 +188,22 @@ except Exception as fehler:
 - Ein Optimierer probiert auch unsinnige Werte: doppelte Punkte, zu große Radien (Einheit 8), Boolesche Operationen, die scheitern.
 - Eine einzige Ausnahme würde den ganzen Lauf beenden. Mit `inf` geht die Suche weiter.
 
+### Minimieren mit scipy
+
+```python
+from scipy.optimize import minimize
+
+grenzen = [(20, 220), (-100, 100)]             # je Variable: (min, max)
+res = minimize(ziel, x0=[110, 70], method="Nelder-Mead", bounds=grenzen)
+print(res.x)                                   # beste Designvariablen
+print(res.fun)                                 # Zielwert dort
+print(res.nfev)                                # wie oft ziel aufgerufen wurde
+print(res.success)                             # False, wenn die Suche abgebrochen wurde
+```
+
+- `minimize` ruft `ziel` immer wieder auf und behält den besten Punkt.
+- `x0`: der Startpunkt. `bounds`: der erlaubte Bereich. `method`: das Verfahren, hier Nelder-Mead.
+
 ### Die Landkarte der Zielfunktion
 
 ![bg right:50% 98%](assets/leitung_landkarte_leer.png)
@@ -204,7 +220,7 @@ Für jeden Zwischenpunkt (x, y) einmal `ziel` ausgewertet: 6 561 Auswertungen, 7
 
 ![bg right:50% 98%](assets/leitung_landkarte.png)
 
-Ein Verfahren, das nur bergab geht, von zwei Startpunkten (Kreise):
+`minimize` mit Nelder-Mead von zwei Startpunkten (Kreise):
 
 | Start | Ergebnis | Länge | Abstand |
 |---|---|---|---|
@@ -215,9 +231,10 @@ Die Geometrie lässt zwei Wege zu. Jeder hat sein eigenes Tal, und ein Verfahren
 
 ### Das Ergebnis im Modell
 
-![w:900](assets/leitung_szene.png)
+![bg right:62% 96%](assets/leitung_szene.png)
 
-Beide Leitungen halten den Mindestabstand genau ein. Die obere ist 18 mm kürzer.
+- Beide Leitungen halten den Mindestabstand genau ein.
+- Die obere ist 18 mm kürzer.
 
 ### Warum ableitungsfreie Verfahren?
 
@@ -230,14 +247,6 @@ Eine CAD-Zielfunktion hat:
 Eine Ableitung ist dort nicht definiert oder sinnlos. **Ableitungsfreie Verfahren** (*derivative-free methods*) vergleichen nur Zielwerte: Welcher Punkt ist besser?
 
 ### Nelder-Mead: lokal
-
-```python
-from scipy.optimize import minimize
-
-grenzen = [(20, 220), (-100, 100)]             # erlaubter Bereich für x und y
-res = minimize(ziel, x0=[110, 70], method="Nelder-Mead", bounds=grenzen)
-print(res.x, res.fun, res.nfev)                # Punkt, Zielwert, Auswertungen
-```
 
 - Nelder-Mead hält ein Dreieck aus drei Punkten (bei zwei Variablen). Den schlechtesten Punkt spiegelt es an den beiden anderen. Ist er dort besser, wird das Dreieck größer, sonst schrumpft es.
 - Schnell: hier 110 bis 225 Auswertungen, also 1 bis 2 s.
@@ -270,7 +279,7 @@ Eine Nebenbedingung mit Luft am Optimum spielt dort keine Rolle.
 
 **Der Spalt soll 8 mm statt 5 mm betragen. Was ändert sich am Optimum, und was bleibt gleich?**
 
-### Wie stark bestrafen?
+### Das Gewicht des Strafterms
 
 Optimum oben, je nach Gewicht:
 
@@ -332,7 +341,7 @@ res = differential_evolution(ziel, grenzen, seed=1, tol=1e-8, polish=False)
 - Abstand 10,0 mm zu Gerät und Stecker
 - 1 770 Auswertungen, 18 s
 
-### Wann wird es teuer?
+### Rechenzeit je Auswertung
 
 | Zielfunktion | eine Auswertung | 1 400 Auswertungen |
 |---|---|---|
@@ -352,7 +361,7 @@ res = differential_evolution(ziel, grenzen, seed=1, tol=1e-8, polish=False)
 4. Nicht baubares Modell: `inf`.
 5. Das Optimum neu bauen und am Modell prüfen.
 
-### Was nehmen Sie mit?
+### Fragen zum Abschluss
 
 1. Warum misst der Kernel Abstand und Länge, statt dass Sie eine eigene Formel aufstellen?
 2. Ein Optimum hat 0,03 mm zu wenig Abstand. Woran kann es liegen?
