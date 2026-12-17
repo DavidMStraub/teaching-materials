@@ -277,7 +277,7 @@ Am Optimum ist der Abstand genau 10,0 mm: Die Nebenbedingung ist **aktiv** (*act
 
 Eine Nebenbedingung mit Luft am Optimum spielt dort keine Rolle.
 
-**Der Spalt soll 8 mm statt 5 mm betragen. Was ändert sich am Optimum, und was bleibt gleich?**
+**Der Spalt wird 8 mm statt 5 mm. Wird die Leitung länger, kürzer oder bleibt sie gleich lang? Wie groß ist der Abstand der Mittellinie am neuen Optimum?**
 
 ### Das Gewicht des Strafterms
 
