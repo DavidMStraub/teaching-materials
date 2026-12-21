@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 330" font-family="Helvetica, Arial, sans-serif">
+<defs>
+<marker id="mK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111827"/></marker>
+<marker id="mU" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+<marker id="mI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+<marker id="mG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker>
+<marker id="mP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker>
+<marker id="mV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#047857"/></marker>
+</defs>
+<line x1="40.0" y1="280.0" x2="360.0" y2="280.0" stroke="#047857" stroke-width="5"/>
+<line x1="360.0" y1="280.0" x2="360.0" y2="40.0" stroke="#111827" stroke-width="5"/>
+<line x1="40.0" y1="280.0" x2="360.0" y2="40.0" stroke="#b91c1c" stroke-width="5"/>
+<text x="200.0" y="312.0" fill="#047857" font-size="24" text-anchor="middle"><tspan font-style="italic">P</tspan> = 1,6 W</text>
+<text x="350.0" y="200.0" fill="#111827" font-size="24" text-anchor="end"><tspan font-style="italic">Q</tspan> = 1,2 var</text>
+<text x="190.0" y="130.0" fill="#b91c1c" font-size="24" text-anchor="end"><tspan font-style="italic">S</tspan> = 2 VA</text>
+<path d="M100,280 A60,60 0 0 0 88,244" fill="none" stroke="#111827" stroke-width="2"/>
+<text x="108.0" y="268.0" fill="#111827" font-size="24" text-anchor="start" font-style="italic">φ</text>
+</svg>
