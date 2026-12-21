@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="170" viewBox="0 0 1100 170" font-family="Fira Sans, sans-serif" fill="#1f2328" text-anchor="middle">
+<g stroke="#1f2328" stroke-width="1.5">
+<rect x="70" y="50" width="40" height="60" fill="#fc5555"/>
+<rect x="110" y="50" width="230" height="60" fill="#ffd27f"/>
+<rect x="340" y="50" width="750" height="60" fill="#9fd0ea"/>
+</g>
+<g font-size="24" dominant-baseline="middle">
+<text x="90" y="81">±</text><text x="225" y="81">Exponent</text><text x="715" y="81">Mantisse</text>
+</g>
+<g font-size="21">
+<text x="90" y="34">Vorzeichen</text>
+<text x="90" y="140">1 Bit</text><text x="225" y="140">11 Bit</text><text x="715" y="140">52 Bit</text>
+</g>
+</svg>
