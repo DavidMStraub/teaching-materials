@@ -42,7 +42,7 @@ print(y)
 ### Heute lernen Sie
 
 - Wie Computer Zahlen speichern: **Bits, Bytes, Binärsystem**
-- Umrechnen: **binär, dezimal, hexadezimal**, auf Papier und mit einer eigenen Funktion
+- Umrechnen: **binär, dezimal, hexadezimal**, mit nachvollziehbaren Zwischenschritten
 - Wie ein `float` im Speicher liegt: der Standard **IEEE 754**
 - Warum Kommazahlen im Rechner oft nicht exakt sind und wie Sie sie richtig vergleichen
 
@@ -83,18 +83,18 @@ Addiert werden die Stellenwerte, an denen eine `1` steht.
 
 ### Dezimal → Binär
 
-$45 = \;?_2$: fortgesetzt durch 2 teilen, **Reste notieren**
+$52 = \;?_2$: fortgesetzt durch 2 teilen, **Reste notieren**
 
 | | | Rest |
 |---|---|---|
-| 45 : 2 | = 22 | **1** |
-| 22 : 2 | = 11 | **0** |
-| 11 : 2 | = 5 | **1** |
-| 5 : 2 | = 2 | **1** |
-| 2 : 2 | = 1 | **0** |
+| 52 : 2 | = 26 | **0** |
+| 26 : 2 | = 13 | **0** |
+| 13 : 2 | = 6 | **1** |
+| 6 : 2 | = 3 | **0** |
+| 3 : 2 | = 1 | **1** |
 | 1 : 2 | = 0 | **1** |
 
-Reste **von unten nach oben** lesen: $101101_2$. Probe: $32+8+4+1 = 45$ ✓
+Reste **von unten nach oben** lesen: $110100_2$. Probe: $32+16+4 = 52$ ✓
 
 ### Auf Papier: ins Binärsystem (4 min)
 
@@ -104,40 +104,6 @@ $$123_{10} = \;?_2$$
 
 Machen Sie dann die Probe: Rechnen Sie Ihr Ergebnis zurück ins Dezimalsystem.
 
-### Ganzzahlig teilen mit `//`
-
-`//` teilt und lässt die Nachkommastellen weg, `%` liefert den Rest:
-
-```python
-print(45 // 2)
-print(45 % 2)
-```
-
-Das ist genau die erste Zeile der Tabelle: 45 : 2 = 22, Rest 1.
-
-`str` macht aus einer Zahl einen String, den Sie verketten können:
-
-```python
-print(str(45 % 2) + "01")
-```
-
-### Programmieraufgabe: `binaer(n)` (7 min)
-
-Die Funktion bekommt eine ganze Zahl `n` größer als 0 und gibt ihre Binärdarstellung als String zurück.
-
-```python
-def binaer(n):
-    ziffern = ""
-    # Ihr Code
-    return ziffern
-
-print(binaer(45))
-```
-
-- Erwartete Ausgabe: `101101`
-- Überlegen Sie zuerst: Wann ist das Verfahren fertig? Auf welcher Seite kommt der neue Rest dazu?
-- Testen Sie auch mit 123
-
 ### Hexadezimal: Basis 16
 
 - Ziffern: `0` bis `9`, dann `A` (10) bis `F` (15)
@@ -145,7 +111,17 @@ print(binaer(45))
 
 $$2A_{16} = 2 \cdot 16 + 10 = 42$$
 
-Rückwärts: $123_{10} = 7 \cdot 16 + 11 \rightarrow 7B_{16}$
+### Dezimal → Hexadezimal
+
+$1000 = \;?_{16}$: dasselbe Verfahren wie bei binär, nur **durch 16** teilen
+
+| | | Rest |
+|---|---|---|
+| 1000 : 16 | = 62 | **8** |
+| 62 : 16 | = 3 | **14**, also `E` |
+| 3 : 16 | = 0 | **3** |
+
+Reste von unten nach oben lesen: $3E8_{16}$. Probe: $3 \cdot 256 + 14 \cdot 16 + 8 = 1000$ ✓
 
 ### Auf Papier: ins Dezimalsystem (3 min)
 
@@ -187,36 +163,6 @@ Gegeben ist der Farbcode `#FC5555`.
 2. Welche Farbe ergibt sich ungefähr?
 
 Zusatz: `#007CB0`
-
-### Farbcodes am Rechner prüfen
-
-Zeichnen Sie beide Farben als dicke Linien. Passt das zu Ihren Zahlen?
-
-```python
-import matplotlib.pyplot as plt
-
-plt.plot([0, 1], [2, 2], color="#FC5555", linewidth=40)
-plt.plot([0, 1], [1, 1], color="#007CB0", linewidth=40)
-plt.ylim(0, 3)
-plt.show()
-```
-
-Ändern Sie einen der Codes so, dass ein reines Grün entsteht.
-
-### Umrechnen mit Python
-
-```python
-print(0b101010)
-print(0x2A)
-print(bin(42))
-print(hex(42))
-print(int("101010", 2))
-print(int("2A", 16))
-```
-
-- `0b` kennzeichnet Binärzahlen, `0x` Hexadezimalzahlen
-- `bin` und `hex` liefern **Strings**
-- Kontrollieren Sie damit Ihre Ergebnisse vom Papier
 
 ### Datentypen und ihre Wertebereiche
 
@@ -316,15 +262,11 @@ Der Standard **IEEE 754** legt fest, wie ein `float` die 64 Bit aufteilt:
 
 $$0{,}75_{10} = 0{,}11_2 = 1{,}1_2 \cdot 2^{-1}$$
 
-| Bestandteil | Wert | Gespeicherte Bits |
-|---|---|---|
-| Vorzeichen | + | `0` |
-| Exponent | −1 | `01111111110` (−1 + 1023 = 1022) |
-| Mantisse | 1 (nach dem Komma) | `1000…0` (52 Stellen) |
-
-- Vor dem Komma steht immer eine `1`, deshalb wird sie nicht gespeichert
-- Ausnahme ist die Zahl 0: Sie hat ein eigenes Bitmuster aus lauter Nullen
-- Zum Exponenten wird 1023 addiert, damit auch negative Exponenten ohne Vorzeichen gespeichert werden können
+| Bestandteil | Wert |
+|---|---|
+| Vorzeichen | + |
+| Exponent | −1 |
+| Mantisse | 1 (die Stelle nach dem Komma) |
 
 ### Auf Papier: Gleitkommazahlen (3 min)
 
@@ -387,20 +329,6 @@ while ladezustand != 1.0:
 - Jeder Schritt addiert nicht genau 0,1, sondern die nächstgelegene speicherbare Zahl
 - Nach zehn Schritten steht in `ladezustand` fast 1,0, aber nicht **exakt** 1,0
 - Die Bedingung bleibt `True`, die Schleife läuft endlos
-
-### Achtung typischer Fehler
-
-```python
-ladezustand = 0.0
-schritte = 0
-while ladezustand < 1.0:
-    ladezustand = ladezustand + 0.1
-    schritte += 1
-print(schritte, ladezustand)
-```
-
-- `<` statt `!=` beendet die Schleife zwar, aber erst nach **11** Schritten bei `1.0999999999999999`
-- Nach zehn Schritten steht dort `0.9999999999999999`, und das ist kleiner als 1,0
 
 ### Und wie macht man es richtig?
 
@@ -480,3 +408,47 @@ Windows rechnet in GiB, schreibt aber „GB“: Die 1-TB-Festplatte hat dort nur
 Rechnen Sie zuerst ins Binärsystem um, dann mit Vierergruppen ins Hexadezimalsystem:
 
 $$2000_{10} = \;?_2 = \;?_{16}$$
+
+### Zusatz: Farbcodes am Rechner prüfen
+
+Zeichnen Sie beide Farben als dicke Linien. Passt das zu Ihren Zahlen?
+
+```python
+import matplotlib.pyplot as plt
+
+plt.plot([0, 1], [2, 2], color="#FC5555", linewidth=40)
+plt.plot([0, 1], [1, 1], color="#007CB0", linewidth=40)
+plt.ylim(0, 3)
+plt.show()
+```
+
+Ändern Sie einen der Codes so, dass ein reines Grün entsteht.
+
+### Zusatz: Umrechnen mit Python
+
+```python
+print(0b101010)
+print(0x2A)
+print(bin(42))
+print(hex(42))
+print(int("101010", 2))
+print(int("2A", 16))
+```
+
+- `0b` kennzeichnet Binärzahlen, `0x` Hexadezimalzahlen
+- `bin` und `hex` liefern **Strings**
+- Kontrollieren Sie damit Ihre Ergebnisse vom Papier, zum Beispiel `hex(1000)`
+
+### Zusatz: Achtung typischer Fehler
+
+```python
+ladezustand = 0.0
+schritte = 0
+while ladezustand < 1.0:
+    ladezustand = ladezustand + 0.1
+    schritte += 1
+print(schritte, ladezustand)
+```
+
+- `<` statt `!=` beendet die Schleife zwar, aber erst nach **11** Schritten bei `1.0999999999999999`
+- Nach zehn Schritten steht dort `0.9999999999999999`, und das ist kleiner als 1,0
